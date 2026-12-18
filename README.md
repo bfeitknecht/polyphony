@@ -10,8 +10,14 @@ single-page app. Everything runs in the browser: there is no server code and no 
   playlist.
 - Share a playlist as a link and a QR code. The link holds the full track list (see below). A visitor
   opens it, picks a service, signs in and imports the playlist. Each track also has search links for
-  Spotify, TIDAL and YouTube Music. These work without a sign-in.
-- Export a playlist as Markdown: copy it or download a `.md` file.
+  Spotify, TIDAL, YouTube Music, Apple Music, Deezer, Amazon Music and SoundCloud. These work without
+  a sign-in.
+- Export a playlist as Markdown (copy it or download a `.md` file) or as CSV with the columns `title`,
+  `artist`, `album` and `isrc`. Import tools such as TuneMyMusic or Soundiiz read the CSV file. Use
+  them for services that audiopoly cannot write to, for example Apple Music.
+
+Apple Music has no API module: its API needs the paid Apple Developer Program and a new developer
+token at least every 6 months.
 
 ## Development
 

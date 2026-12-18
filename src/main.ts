@@ -1,5 +1,5 @@
 import qrcode from "qrcode-generator";
-import { markdown } from "./markdown";
+import { csv, markdown } from "./export";
 import { pick } from "./match";
 import { finish } from "./oauth";
 import { spotify } from "./services/spotify";
@@ -10,11 +10,15 @@ import type { Service, Shared } from "./types";
 
 const services: Service[] = [spotify, tidal, youtube];
 const labels = { matched: "matched", low: "low confidence", missing: "not found" };
-// Search pages need no sign-in, so each visitor can open each track.
+// Search pages need no sign-in, so each visitor can open each track, also on services without an API module.
 const searches = [
   ["Spotify", "https://open.spotify.com/search/"],
   ["TIDAL", "https://tidal.com/search?q="],
   ["YouTube Music", "https://music.youtube.com/search?q="],
+  ["Apple Music", "https://music.apple.com/search?term="],
+  ["Deezer", "https://www.deezer.com/search/"],
+  ["Amazon Music", "https://music.amazon.com/search/"],
+  ["SoundCloud", "https://soundcloud.com/search/sounds?q="],
 ];
 
 let current: Shared | null = null;
@@ -172,10 +176,10 @@ async function share(): Promise<void> {
   $("share-out").hidden = false;
 }
 
-async function download(): Promise<void> {
+async function download(type: string, extension: string, text: string): Promise<void> {
   el("a", "", {
-    href: `data:text/markdown;charset=utf-8,${encodeURIComponent(markdown(current!))}`,
-    download: `${current!.name.replace(/[^\p{L}\p{N}]+/gu, "-") || "playlist"}.md`,
+    href: `data:${type};charset=utf-8,${encodeURIComponent(text)}`,
+    download: `${current!.name.replace(/[^\p{L}\p{N}]+/gu, "-") || "playlist"}.${extension}`,
   }).click();
 }
 
@@ -208,7 +212,8 @@ async function start(): Promise<void> {
     await navigator.clipboard.writeText(markdown(current!));
     say("Markdown copied.");
   });
-  on("download-md", download);
+  on("download-md", () => download("text/markdown", "md", markdown(current!)));
+  on("download-csv", () => download("text/csv", "csv", csv(current!)));
   addEventListener("hashchange", openFragment);
   await openFragment();
   if (error) say(error);
