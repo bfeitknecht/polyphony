@@ -1,0 +1,156 @@
+/* 0xbf palette: one grey scale. Monospace, flat. State shows by shade and inversion. */
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f2;
+  --surface: #f7f7f7;
+  --fg: #181818;
+  --muted: #5b5b5b;
+  --border: #d4d4d4;
+  --border-strong: #a8a8a8;
+  --r: 4px;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f0f;
+    --surface: #181818;
+    --fg: #eeeeee;
+    --muted: #9e9e9e;
+    --border: #2a2a2a;
+    --border-strong: #4a4a4a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 64rem;
+  padding: 24px 16px 48px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.55 var(--mono);
+}
+h1 {
+  font-size: 20px;
+  margin: 0;
+}
+h2 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+section {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+a {
+  color: inherit;
+}
+.muted,
+.find a {
+  color: var(--muted);
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  padding: 4px 10px;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+button {
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+button:focus-visible {
+  background: var(--fg);
+  color: var(--bg);
+}
+button:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+input {
+  flex: 1;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.list li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.list li > span {
+  min-width: 14ch;
+}
+
+#message {
+  border: 1px solid var(--fg);
+  border-radius: var(--r);
+  padding: 8px 12px;
+  background: var(--fg);
+  color: var(--bg);
+  overflow-wrap: anywhere;
+}
+#qr svg {
+  width: 240px;
+  height: 240px;
+  border-radius: var(--r);
+}
+
+.tracks {
+  padding-left: 4ch;
+}
+.tracks li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tracks .result:not(:empty) {
+  margin-left: 1ch;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+}
+.tracks [data-status="matched"] .result {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+.tracks [data-status="missing"] .result {
+  color: var(--muted);
+  border-style: dashed;
+}
+.find {
+  display: block;
+  font-size: 12px;
+}
+.find a + a {
+  margin-left: 1.5ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
