@@ -1,6 +1,6 @@
 # Serve the app with live reload on http://127.0.0.1:3000/
-dev:
-    bun --hot dev.ts
+serve:
+    bun --hot serve.ts
 
 # Write the static site to dist/
 build:

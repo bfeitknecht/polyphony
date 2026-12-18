@@ -25,7 +25,7 @@ The tools come from `flake.nix` (direnv loads it). Then:
 
 ```sh
 bun install
-just dev     # http://127.0.0.1:3000/ with live reload
+just serve   # http://127.0.0.1:3000/ with live reload
 just test    # bun test
 just check   # prettier --check and tsc (strict)
 just build   # writes dist/
