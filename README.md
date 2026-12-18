@@ -50,8 +50,8 @@ Use these URLs. Spotify does not accept `localhost`: use `127.0.0.1`.
    Select "Web API".
 2. Add the two redirect URIs above.
 3. Copy the client ID to `spotify` in `src/config.ts`.
-4. A new app is on the Personal tier: only users that you add in "User Management" can sign in.
-   Add each person who must import playlists into Spotify.
+4. A new app is on the Personal tier: the app owner needs Spotify Premium, and only the owner and
+   up to five users that you add in "User Management" can sign in.
 
 ### TIDAL
 
