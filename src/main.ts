@@ -1,4 +1,5 @@
 import qrcode from "qrcode-generator";
+import { config } from "./config";
 import { csv, markdown } from "./export";
 import { pick } from "./match";
 import { finish } from "./oauth";
@@ -8,7 +9,8 @@ import { youtube } from "./services/youtube";
 import { decode, encode, link } from "./share";
 import type { Service, Shared } from "./types";
 
-const services: Service[] = [spotify, tidal, youtube];
+// Only the services with a client ID in config.ts.
+const services = [spotify, tidal, youtube].filter((s) => config[s.id === "youtube" ? "google" : s.id]);
 const labels = { matched: "matched", low: "low confidence", missing: "not found" };
 // Search pages need no sign-in, so each visitor can open each track, also on services without an API module.
 const searches = [

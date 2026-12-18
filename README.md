@@ -34,6 +34,7 @@ just build   # writes dist/
 ## Set up the developer apps
 
 Each service needs a developer app. The client IDs are public values. Put them in `src/config.ts`.
+The page hides a service with an empty client ID.
 There are no secrets: Spotify and TIDAL use the Authorization Code flow with PKCE for a public client,
 YouTube uses the Google Identity Services token client. Tokens stay in the `localStorage` of the browser.
 

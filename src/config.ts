@@ -1,7 +1,7 @@
 // Public OAuth client IDs. They are not secrets: each browser sees them.
-// Replace the placeholders with the IDs of your own developer apps (see README.md).
+// Set the IDs of your own developer apps (see README.md). An empty ID hides that service.
 export const config = {
-  spotify: "SPOTIFY_CLIENT_ID",
-  tidal: "TIDAL_CLIENT_ID",
-  google: "GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+  spotify: "70be248caa044d658f54fd70721be32b",
+  tidal: "",
+  google: "",
 };
