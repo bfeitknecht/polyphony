@@ -1,0 +1,134 @@
+import { config } from "../config";
+import { call, HttpError } from "../http";
+import { load, save } from "../oauth";
+import type { Found, Service, Track } from "../types";
+
+// YouTube Data API v3. Quota cost: 1 unit for a read, 100 for a search, 50 for an insert.
+// The default daily quota is 10,000 units.
+const API = "https://www.googleapis.com/youtube/v3";
+declare const google: any;
+
+let gis: Promise<void> | undefined;
+/** Load the Google Identity Services script only when the user signs in to YouTube. */
+function loadGis(): Promise<void> {
+  gis ??= new Promise((done, fail) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.onload = () => done();
+    script.onerror = () => fail(new Error("Cannot load the Google sign-in script."));
+    document.head.append(script);
+  });
+  return gis;
+}
+
+async function get(path: string, init?: RequestInit): Promise<any> {
+  const token = load("youtube");
+  if (!token || Date.now() > token.expires - 60_000) {
+    save("youtube", null);
+    throw new Error("Your YouTube sign-in ended. Sign in again.");
+  }
+  try {
+    return await call(API + path, token.access, init);
+  } catch (error) {
+    const reason = error instanceof HttpError && error.body?.error?.errors?.[0]?.reason;
+    if (reason === "quotaExceeded")
+      throw new Error("The YouTube API quota is used up. It resets at midnight Pacific time.");
+    throw error;
+  }
+}
+
+async function pages(path: string): Promise<any[]> {
+  const items = [];
+  let pageToken = "";
+  do {
+    const page = await get(`${path}&maxResults=50${pageToken && `&pageToken=${pageToken}`}`);
+    items.push(...page.items);
+    pageToken = page.nextPageToken ?? "";
+  } while (pageToken);
+  return items;
+}
+
+/** The API escapes HTML in titles. */
+const unescape = (s: string) => new DOMParser().parseFromString(s, "text/html").documentElement.textContent ?? s;
+
+/** Get artist and title from a video title and its channel ("Artist - Topic" or "Artist - Title"). */
+export function parse(title: string, channel = ""): Track {
+  const parts = title.split(" - ");
+  if (!channel.endsWith(" - Topic") && parts.length > 1)
+    return { artist: parts[0]!, title: parts.slice(1).join(" - ") };
+  return { artist: channel.replace(/ - Topic$/, ""), title };
+}
+
+export const youtube: Service = {
+  id: "youtube",
+  label: "YouTube Music",
+  signedIn: () => load("youtube") !== null,
+  signOut: () => save("youtube", null),
+
+  async signIn() {
+    await loadGis();
+    await new Promise<void>((done, fail) =>
+      google.accounts.oauth2
+        .initTokenClient({
+          client_id: config.google,
+          scope: "https://www.googleapis.com/auth/youtube",
+          callback: (r: any) => {
+            if (r.error) return fail(new Error(`YouTube sign-in failed: ${r.error}.`));
+            save("youtube", { access: r.access_token, expires: Date.now() + r.expires_in * 1000 });
+            done();
+          },
+          error_callback: (e: any) => fail(new Error(`YouTube sign-in failed: ${e.message ?? e.type}.`)),
+        })
+        .requestAccessToken(),
+    );
+  },
+
+  async playlists() {
+    const all = await pages("/playlists?part=snippet,contentDetails&mine=true");
+    return all.map((p) => ({ id: p.id, name: p.snippet.title, count: p.contentDetails?.itemCount }));
+  },
+
+  async read(id) {
+    const [meta] = (await get(`/playlists?part=snippet&id=${id}`)).items;
+    const items = await pages(`/playlistItems?part=snippet&playlistId=${id}`);
+    const tracks = items
+      .filter((i) => i.snippet.videoOwnerChannelTitle)
+      .map((i) => parse(i.snippet.title, i.snippet.videoOwnerChannelTitle));
+    return {
+      name: meta?.snippet.title ?? "YouTube playlist",
+      source: `https://music.youtube.com/playlist?list=${id}`,
+      tracks,
+    };
+  },
+
+  async find(track) {
+    const q = encodeURIComponent(`${track.artist} ${track.title}`);
+    const result = await get(`/search?part=snippet&type=video&videoCategoryId=10&maxResults=5&q=${q}`);
+    return result.items.map((i: any): Found => ({
+      id: i.id.videoId,
+      ...parse(unescape(i.snippet.title), unescape(i.snippet.channelTitle)),
+    }));
+  },
+
+  async create(name, ids) {
+    const playlist = await get("/playlists?part=snippet,status", {
+      method: "POST",
+      body: JSON.stringify({
+        snippet: { title: name, description: "Made with audiopoly" },
+        status: { privacyStatus: "private" },
+      }),
+    });
+    for (const videoId of ids) {
+      await get("/playlistItems?part=snippet", {
+        method: "POST",
+        body: JSON.stringify({ snippet: { playlistId: playlist.id, resourceId: { kind: "youtube#video", videoId } } }),
+      });
+    }
+    return `https://music.youtube.com/playlist?list=${playlist.id}`;
+  },
+
+  cost(n) {
+    const units = 100 * n + 50 * (n + 1);
+    return `YouTube: this uses up to ${units.toLocaleString("en")} of the 10,000 daily quota units (100 per search, 50 per insert).`;
+  },
+};
