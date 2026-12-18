@@ -3,7 +3,7 @@ import { clean, decode, encode, link } from "../src/share";
 
 // The test vector from exhib (Python zlib, raw DEFLATE).
 const vector =
-  "https://audiopoly.0xbf.ch/#v1.bY29asMwFEZfRdyhtGDin2BKPbrQhJRkKM1UOsjyTSUiW0b3OmCM38ybXyzy1A5dz3cO3witbBAKOJkfzaL25oYQAbneqxVr5o6KOHYdthvqHJvLsFGuiTsrB2uIY1mpNNuGhr1UV4LiawQ2bNd6j4M49DWKxw9sJDF6rEWWpPlT8KXn0AfrU6MoUYaEVmyrvgk0_Tcy5FUYd-X5-JzmSf6SZDBFv49vy6ytqI3Sfx_el7mlIHjxIF4dTN_THQ";
+  "https://polyphony.0xbf.ch/#v1.bY29asMwFEZfRdyhtGDin2BKPbrQhJRkKM1UOsjyTSUiW0b3OmCM38ybXyzy1A5dz3cO3witbBAKOJkfzaL25oYQAbneqxVr5o6KOHYdthvqHJvLsFGuiTsrB2uIY1mpNNuGhr1UV4LiawQ2bNd6j4M49DWKxw9sJDF6rEWWpPlT8KXn0AfrU6MoUYaEVmyrvgk0_Tcy5FUYd-X5-JzmSf6SZDBFv49vy6ytqI3Sfx_el7mlIHjxIF4dTN_THQ";
 
 test("decode the exhib test vector", async () => {
   const p = await decode(new URL(vector).hash);
@@ -19,8 +19,8 @@ test("encode and decode give the same playlist", async () => {
 });
 
 test("link adds the destination", async () => {
-  const url = await link({ name: "x", tracks: [{ title: "a", artist: "b" }] }, "https://audiopoly.0xbf.ch/", "tidal");
-  expect(url).toStartWith("https://audiopoly.0xbf.ch/?to=tidal#v1.");
+  const url = await link({ name: "x", tracks: [{ title: "a", artist: "b" }] }, "https://polyphony.0xbf.ch/", "tidal");
+  expect(url).toStartWith("https://polyphony.0xbf.ch/?to=tidal#v1.");
 });
 
 test("clean drops empty and unknown keys", () => {

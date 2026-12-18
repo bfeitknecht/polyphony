@@ -3,7 +3,7 @@
 export type Token = { access: string; refresh?: string; expires: number };
 export type Pkce = { name: string; authUrl: string; tokenUrl: string; clientId: string; scope: string };
 
-const key = (name: string) => `audiopoly.${name}`;
+const key = (name: string) => `polyphony.${name}`;
 const b64 = (bytes: ArrayBuffer | Uint8Array) =>
   new Uint8Array(bytes).toBase64({ alphabet: "base64url", omitPadding: true });
 const redirectUri = () => `${location.origin}/`;

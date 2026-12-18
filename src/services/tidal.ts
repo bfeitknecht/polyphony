@@ -106,7 +106,7 @@ export const tidal: Service = {
 
   async create(name, ids) {
     const playlist = await post("/playlists", {
-      data: { type: "playlists", attributes: { name, description: "Made with audiopoly" } },
+      data: { type: "playlists", attributes: { name, description: "Made with polyphony" } },
     });
     const id = playlist.data.id;
     for (let i = 0; i < ids.length; i += 50) {

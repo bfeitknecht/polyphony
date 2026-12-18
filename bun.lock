@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "audiopoly",
+      "name": "polyphony",
       "dependencies": {
         "qrcode-generator": "^2.0.4",
       },

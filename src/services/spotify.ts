@@ -67,7 +67,7 @@ export const spotify: Service = {
   },
 
   async create(name, ids) {
-    const body = { name, public: false, description: "Made with audiopoly" };
+    const body = { name, public: false, description: "Made with polyphony" };
     const playlist = await post("/me/playlists", body);
     for (let i = 0; i < ids.length; i += 100) {
       await post(`/playlists/${playlist.id}/items`, { uris: ids.slice(i, i + 100) });

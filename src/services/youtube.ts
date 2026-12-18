@@ -114,7 +114,7 @@ export const youtube: Service = {
     const playlist = await get("/playlists?part=snippet,status", {
       method: "POST",
       body: JSON.stringify({
-        snippet: { title: name, description: "Made with audiopoly" },
+        snippet: { title: name, description: "Made with polyphony" },
         status: { privacyStatus: "private" },
       }),
     });

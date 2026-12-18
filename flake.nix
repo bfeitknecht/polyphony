@@ -1,6 +1,6 @@
 {
   # The tools for this repository: `nix develop`, or direnv (`.envrc`).
-  description = "audiopoly: convert and share playlists in the browser";
+  description = "polyphony: convert and share playlists in the browser";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

@@ -1,4 +1,4 @@
-// Share links: https://audiopoly.0xbf.ch/?to=<service>#v1.<payload>
+// Share links: https://polyphony.0xbf.ch/?to=<service>#v1.<payload>
 // <payload> is base64url (no padding) of raw DEFLATE of the UTF-8 JSON of a `Shared` value.
 import type { Shared, Track } from "./types";
 
@@ -52,7 +52,7 @@ export async function decode(fragment: string): Promise<Shared> {
   }
 }
 
-/** Make a full share link. `base` is the app URL, for example "https://audiopoly.0xbf.ch/". */
+/** Make a full share link. `base` is the app URL, for example "https://polyphony.0xbf.ch/". */
 export async function link(playlist: Shared, base: string, to?: string): Promise<string> {
   return `${base}${to ? `?to=${to}` : ""}#${await encode(playlist)}`;
 }
