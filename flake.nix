@@ -25,6 +25,8 @@
             pkgs.prettier
             pkgs.nixfmt
             pkgs.just
+            pkgs.taplo
+            pkgs.treefmt
           ];
         };
       });
