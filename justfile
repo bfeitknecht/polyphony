@@ -3,6 +3,7 @@ default:
     @just --list
 
 # Serve the app with live reload on http://127.0.0.1:8080/
+[arg("port", long)]
 serve port="8080":
     bun --hot serve.ts {{ quote(port) }}
 
