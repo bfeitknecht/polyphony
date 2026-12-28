@@ -1,4 +1,4 @@
-# Serve the app with live reload on http://127.0.0.1:3000/
+# Serve the app with live reload on http://127.0.0.1:8080/
 serve:
     bun --hot serve.ts
 

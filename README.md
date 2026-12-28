@@ -25,7 +25,7 @@ The tools come from `flake.nix` (direnv loads it). Then:
 
 ```sh
 bun install
-just serve   # http://127.0.0.1:3000/ with live reload
+just serve   # http://127.0.0.1:8080/ with live reload
 just test    # bun test
 just check   # prettier --check and tsc (strict)
 just build   # writes dist/
@@ -43,7 +43,7 @@ Use these URLs. Spotify does not accept `localhost`: use `127.0.0.1`.
 | Use        | Redirect URI (Spotify, TIDAL) | JavaScript origin (Google)  |
 | ---------- | ----------------------------- | --------------------------- |
 | Production | `https://polyphony.0xbf.ch/`  | `https://polyphony.0xbf.ch` |
-| Local dev  | `http://127.0.0.1:3000/`      | `http://127.0.0.1:3000`     |
+| Local dev  | `http://127.0.0.1:8080/`      | `http://127.0.0.1:8080`     |
 
 ### Spotify
 
