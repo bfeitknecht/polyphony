@@ -118,7 +118,7 @@ def share_link(playlist: dict, to: str | None = None) -> str:
 
 ## Deploy
 
-A tag `v*` starts `.github/workflows/publish-image.yaml`. It builds the `Dockerfile` and pushes
+`just release` tags the version in `package.json`. The tag starts `.github/workflows/publish-image.yaml`. It builds the `Dockerfile` and pushes
 `ghcr.io/bfeitknecht/polyphony:<tag>`. The image serves `dist/` with static-web-server on port 8080.
 Run it as a Knative service:
 
