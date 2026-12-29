@@ -1,14 +1,19 @@
+# The commands for this repository.
+
 # List the recipes
 default:
     @just --list
 
+_deps:
+    bun install --frozen-lockfile
+
 # Serve the app with live reload on http://127.0.0.1:8080/
 [arg("port", long)]
-serve port="8080":
+serve port="8080": _deps
     bun --hot serve.ts {{ quote(port) }}
 
 # Write the static site to dist/
-build:
+build: _deps
     rm -rf dist
     bun build ./src/index.html --outdir dist --minify
 
@@ -17,14 +22,14 @@ fmt *flags:
     treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
 # Check the types
-lint:
-    ./node_modules/.bin/tsc
+lint: _deps
+    bun run tsc
 
 # Run the tests
-test:
+test: _deps
     bun test
 
-# Everything: format check, lint, tests, build
+# Everything CI runs: format check, lint, tests, build
 check: (fmt "--check") lint test build
 
 # Build the image for the local architecture (smoke test before a release).

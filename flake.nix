@@ -15,21 +15,33 @@
         "x86_64-linux"
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # One formatter per file type (treefmt.toml). `nix fmt`, `just fmt`, CI
+      # and Zed's format on save all run this, so the output is the same.
+      treefmt =
+        pkgs:
+        pkgs.writeShellApplication {
+          name = "treefmt";
+          runtimeInputs = [
+            pkgs.nixfmt
+            pkgs.prettier
+            pkgs.taplo
+            pkgs.just
+          ];
+          text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
+        };
     in
     {
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [
+            (treefmt pkgs)
             pkgs.bun
             pkgs.static-web-server
-            pkgs.prettier
-            pkgs.nixfmt
             pkgs.just
             pkgs.jq
-            pkgs.taplo
-            pkgs.treefmt
           ];
         };
       });
+      formatter = forAllSystems treefmt;
     };
 }

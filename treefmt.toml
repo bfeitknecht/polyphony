@@ -1,4 +1,5 @@
-# One formatter per file type. `just fmt` runs treefmt with this file.
+# One formatter per file type. `nix fmt`, `just fmt`, CI and Zed (format on
+# save, .zed/settings.json) all run treefmt with this file: the same output.
 excludes = ["bun.lock", "flake.lock"]
 
 [formatter.nix]
