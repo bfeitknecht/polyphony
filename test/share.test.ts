@@ -10,7 +10,10 @@ test("decode the exhib test vector", async () => {
   expect(p.name).toBe("Night drive");
   expect(p.source).toBe("https://open.spotify.com/playlist/abc123");
   expect(p.tracks).toHaveLength(2);
-  expect(p.tracks[1]).toMatchObject({ title: "Fühl dich", artist: "Künstler & Co" });
+  expect(p.tracks[1]).toMatchObject({
+    title: "Fühl dich",
+    artist: "Künstler & Co",
+  });
 });
 
 test("encode and decode give the same playlist", async () => {
@@ -19,7 +22,11 @@ test("encode and decode give the same playlist", async () => {
 });
 
 test("link adds the destination", async () => {
-  const url = await link({ name: "x", tracks: [{ title: "a", artist: "b" }] }, "https://polyphony.0xbf.ch/", "tidal");
+  const url = await link(
+    { name: "x", tracks: [{ title: "a", artist: "b" }] },
+    "https://polyphony.0xbf.ch/",
+    "tidal",
+  );
   expect(url).toStartWith("https://polyphony.0xbf.ch/?to=tidal#v1.");
 });
 
@@ -30,13 +37,22 @@ test("clean drops empty and unknown keys", () => {
     extra: 1,
     tracks: [{ title: "t", artist: "a", album: "", isrc: "X", id: 3 }],
   });
-  expect(p).toEqual({ name: "n", tracks: [{ title: "t", artist: "a", isrc: "X" }] });
-  expect(JSON.stringify(p)).toBe('{"name":"n","tracks":[{"title":"t","artist":"a","isrc":"X"}]}');
+  expect(p).toEqual({
+    name: "n",
+    tracks: [{ title: "t", artist: "a", isrc: "X" }],
+  });
+  expect(JSON.stringify(p)).toBe(
+    '{"name":"n","tracks":[{"title":"t","artist":"a","isrc":"X"}]}',
+  );
 });
 
 test("clean refuses a source that is not https", () => {
   expect(
-    clean({ name: "n", source: "javascript:alert(1)", tracks: [{ title: "t", artist: "a" }] }).source,
+    clean({
+      name: "n",
+      source: "javascript:alert(1)",
+      tracks: [{ title: "t", artist: "a" }],
+    }).source,
   ).toBeUndefined();
 });
 
@@ -50,7 +66,9 @@ test("bad links give clear errors", async () => {
         .pipeThrough(new CompressionStream("deflate-raw")),
     ).arrayBuffer(),
   );
-  await expect(decode(`v1.${empty.toBase64({ alphabet: "base64url", omitPadding: true })}`)).rejects.toThrow(
-    "no tracks",
-  );
+  await expect(
+    decode(
+      `v1.${empty.toBase64({ alphabet: "base64url", omitPadding: true })}`,
+    ),
+  ).rejects.toThrow("no tracks");
 });

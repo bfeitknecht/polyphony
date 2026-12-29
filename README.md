@@ -22,10 +22,10 @@ token at least every 6 months.
 ## Develop
 
 ```sh
-just serve     # http://127.0.0.1:8080 with live reload
-just check     # format, types, tests, build
-just image     # build the image
-just release   # tag the version in package.json, CI publishes the image
+just serve             # http://127.0.0.1:8080 with live reload
+just check             # everything CI runs: format, types, tests, build
+just build --run       # build the image and start it
+just release --patch   # tag the next version (or --minor, --major), CI publishes the image
 ```
 
 ## Deploy

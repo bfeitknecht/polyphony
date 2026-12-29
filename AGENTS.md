@@ -1,6 +1,6 @@
 # polyphony
 
-GitHub is `origin`. Push there. The knot is a mirror. Release only on request.
+GitHub is `origin`. Push there. The knot is a mirror. Run `just release` and `just admin` only on request.
 
 ## Boundaries
 

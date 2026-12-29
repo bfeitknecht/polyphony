@@ -1,5 +1,10 @@
 /** One track, as the share link and the Markdown export hold it. */
-export type Track = { title: string; artist: string; album?: string; isrc?: string };
+export type Track = {
+  title: string;
+  artist: string;
+  album?: string;
+  isrc?: string;
+};
 
 /** A playlist with its tracks. This is the JSON in a share link. */
 export type Shared = { name: string; source?: string; tracks: Track[] };

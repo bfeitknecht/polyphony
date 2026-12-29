@@ -9,12 +9,14 @@ const pkce: Pkce = {
   authUrl: "https://accounts.spotify.com/authorize",
   tokenUrl: "https://accounts.spotify.com/api/token",
   clientId: config.spotify,
-  scope: "playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public",
+  scope:
+    "playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public",
 };
 
 const get = async (path: string, init?: RequestInit) =>
   call(path.startsWith("https:") ? path : API + path, await token(pkce), init);
-const post = (path: string, body: unknown) => get(path, { method: "POST", body: JSON.stringify(body) });
+const post = (path: string, body: unknown) =>
+  get(path, { method: "POST", body: JSON.stringify(body) });
 
 async function pages(path: string): Promise<any[]> {
   const items = [];
@@ -48,7 +50,9 @@ export const spotify: Service = {
 
   async read(id) {
     const meta = await get(`/playlists/${id}?fields=name,external_urls`);
-    const entries = await pages(`/playlists/${id}/items?limit=50&additional_types=track`);
+    const entries = await pages(
+      `/playlists/${id}/items?limit=50&additional_types=track`,
+    );
     const tracks = entries
       .map((entry) => entry.item)
       .filter((t) => t?.type === "track" && t.name)
@@ -58,7 +62,9 @@ export const spotify: Service = {
 
   async find(track) {
     const search = async (q: string): Promise<Found[]> =>
-      (await get(`/search?type=track&limit=5&q=${encodeURIComponent(q)}`)).tracks.items.map(toFound);
+      (
+        await get(`/search?type=track&limit=5&q=${encodeURIComponent(q)}`)
+      ).tracks.items.map(toFound);
     if (track.isrc) {
       const hits = await search(`isrc:${track.isrc}`);
       if (hits.length) return hits;
@@ -70,7 +76,9 @@ export const spotify: Service = {
     const body = { name, public: false, description: "Made with polyphony" };
     const playlist = await post("/me/playlists", body);
     for (let i = 0; i < ids.length; i += 100) {
-      await post(`/playlists/${playlist.id}/items`, { uris: ids.slice(i, i + 100) });
+      await post(`/playlists/${playlist.id}/items`, {
+        uris: ids.slice(i, i + 100),
+      });
     }
     return playlist.external_urls.spotify;
   },

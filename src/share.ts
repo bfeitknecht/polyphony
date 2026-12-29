@@ -2,17 +2,27 @@
 // <payload> is base64url (no padding) of raw DEFLATE of the UTF-8 JSON of a `Shared` value.
 import type { Shared, Track } from "./types";
 
-const text = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? v : undefined);
+const text = (v: unknown): string | undefined =>
+  typeof v === "string" && v.trim() ? v : undefined;
 
 /** Keep only the known keys. Leave out empty optional keys. Fail when there are no tracks. */
 export function clean(x: any): Shared {
-  const tracks: Track[] = (Array.isArray(x?.tracks) ? x.tracks : []).flatMap((t: any) => {
-    const title = text(t?.title);
-    if (!title) return [];
-    const album = text(t.album);
-    const isrc = text(t.isrc);
-    return [{ title, artist: text(t.artist) ?? "", ...(album && { album }), ...(isrc && { isrc }) }];
-  });
+  const tracks: Track[] = (Array.isArray(x?.tracks) ? x.tracks : []).flatMap(
+    (t: any) => {
+      const title = text(t?.title);
+      if (!title) return [];
+      const album = text(t.album);
+      const isrc = text(t.isrc);
+      return [
+        {
+          title,
+          artist: text(t.artist) ?? "",
+          ...(album && { album }),
+          ...(isrc && { isrc }),
+        },
+      ];
+    },
+  );
   if (!tracks.length) throw new Error("The playlist has no tracks.");
   const source = text(x.source);
   return {
@@ -22,13 +32,17 @@ export function clean(x: any): Shared {
   };
 }
 
-const pipe = (bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) =>
-  new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
+const pipe = (
+  bytes: Uint8Array<ArrayBuffer>,
+  stream: CompressionStream | DecompressionStream,
+) => new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
 
 /** Return the URL fragment `v1.<payload>` (without "#"). */
 export async function encode(playlist: Shared): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(clean(playlist)));
-  const bytes = new Uint8Array(await pipe(json, new CompressionStream("deflate-raw")));
+  const bytes = new Uint8Array(
+    await pipe(json, new CompressionStream("deflate-raw")),
+  );
   return `v1.${bytes.toBase64({ alphabet: "base64url", omitPadding: true })}`;
 }
 
@@ -40,7 +54,9 @@ export async function decode(fragment: string): Promise<Shared> {
     if (!payload) throw new Error("no v1 payload");
     const bytes = Uint8Array.fromBase64(payload, { alphabet: "base64url" });
     data = JSON.parse(
-      new TextDecoder("utf-8", { fatal: true }).decode(await pipe(bytes, new DecompressionStream("deflate-raw"))),
+      new TextDecoder("utf-8", { fatal: true }).decode(
+        await pipe(bytes, new DecompressionStream("deflate-raw")),
+      ),
     );
   } catch {
     throw new Error("This share link is broken: it does not decode.");
@@ -53,6 +69,10 @@ export async function decode(fragment: string): Promise<Shared> {
 }
 
 /** Make a full share link. `base` is the app URL, for example "https://polyphony.0xbf.ch/". */
-export async function link(playlist: Shared, base: string, to?: string): Promise<string> {
+export async function link(
+  playlist: Shared,
+  base: string,
+  to?: string,
+): Promise<string> {
   return `${base}${to ? `?to=${to}` : ""}#${await encode(playlist)}`;
 }

@@ -1,7 +1,13 @@
 // OAuth tokens in localStorage, and the Authorization Code flow with PKCE for a public client.
 
 export type Token = { access: string; refresh?: string; expires: number };
-export type Pkce = { name: string; authUrl: string; tokenUrl: string; clientId: string; scope: string };
+export type Pkce = {
+  name: string;
+  authUrl: string;
+  tokenUrl: string;
+  clientId: string;
+  scope: string;
+};
 
 const key = (name: string) => `polyphony.${name}`;
 const b64 = (bytes: ArrayBuffer | Uint8Array) =>
@@ -20,9 +26,18 @@ export function save(name: string, token: Token | null): void {
 /** Go to the sign-in page. The page comes back to `location.href` after `finish()`. */
 export async function authorize(p: Pkce): Promise<void> {
   const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
-  const challenge = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const challenge = b64(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)),
+  );
   const state = b64(crypto.getRandomValues(new Uint8Array(16)));
-  const pending = { state, verifier, name: p.name, tokenUrl: p.tokenUrl, clientId: p.clientId, back: location.href };
+  const pending = {
+    state,
+    verifier,
+    name: p.name,
+    tokenUrl: p.tokenUrl,
+    clientId: p.clientId,
+    back: location.href,
+  };
   sessionStorage.setItem(key("pkce"), JSON.stringify(pending));
   const query = new URLSearchParams({
     response_type: "code",
@@ -43,7 +58,8 @@ export async function finish(): Promise<string | null> {
   const pending = JSON.parse(sessionStorage.getItem(key("pkce")) ?? "null");
   sessionStorage.removeItem(key("pkce"));
   history.replaceState(null, "", pending?.back ?? "/");
-  if (!pending || query.get("state") !== pending.state) return "Sign-in failed: the state does not match. Try again.";
+  if (!pending || query.get("state") !== pending.state)
+    return "Sign-in failed: the state does not match. Try again.";
   if (query.has("error")) return `Sign-in failed: ${query.get("error")}.`;
   try {
     const body = {
@@ -60,14 +76,19 @@ export async function finish(): Promise<string | null> {
   }
 }
 
-async function grant(tokenUrl: string, body: Record<string, string>, old?: Token): Promise<Token> {
+async function grant(
+  tokenUrl: string,
+  body: Record<string, string>,
+  old?: Token,
+): Promise<Token> {
   const response = await fetch(tokenUrl, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(body),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.access_token) throw new Error(`the token request failed (HTTP ${response.status}).`);
+  if (!response.ok || !data.access_token)
+    throw new Error(`the token request failed (HTTP ${response.status}).`);
   return {
     access: data.access_token,
     refresh: data.refresh_token ?? old?.refresh,
@@ -81,7 +102,11 @@ export async function token(p: Pkce): Promise<string> {
   if (current && Date.now() < current.expires - 60_000) return current.access;
   if (current?.refresh) {
     try {
-      const body = { grant_type: "refresh_token", refresh_token: current.refresh, client_id: p.clientId };
+      const body = {
+        grant_type: "refresh_token",
+        refresh_token: current.refresh,
+        client_id: p.clientId,
+      };
       const renewed = await grant(p.tokenUrl, body, current);
       save(p.name, renewed);
       return renewed.access;

@@ -45,7 +45,9 @@ async function pages(path: string): Promise<any[]> {
 
 /** Map a track document with included artists and albums. */
 function toFound(doc: any): Found[] {
-  const included = new Map<string, any>((doc.included ?? []).map((r: any) => [r.type + r.id, r]));
+  const included = new Map<string, any>(
+    (doc.included ?? []).map((r: any) => [r.type + r.id, r]),
+  );
   const names = (r: any, rel: string): string[] =>
     (r.relationships?.[rel]?.data ?? [])
       .map((ref: any) => included.get(ref.type + ref.id)?.attributes)
@@ -68,7 +70,11 @@ async function tracks(ids: string[]): Promise<Found[]> {
       .slice(i, i + 20)
       .map((id) => `&filter[id]=${id}`)
       .join("");
-    found.push(...toFound(await get(`/tracks?${await cc()}&include=artists,albums${filter}`)));
+    found.push(
+      ...toFound(
+        await get(`/tracks?${await cc()}&include=artists,albums${filter}`),
+      ),
+    );
   }
   const byId = new Map(found.map((t) => [t.id, t]));
   return ids.flatMap((id) => byId.get(id) ?? []);
@@ -83,34 +89,55 @@ export const tidal: Service = {
 
   async playlists() {
     const all = await pages(`/playlists?${await cc()}&filter[owners.id]=me`);
-    return all.map((p) => ({ id: p.id, name: p.attributes.name, count: p.attributes.numberOfItems }));
+    return all.map((p) => ({
+      id: p.id,
+      name: p.attributes.name,
+      count: p.attributes.numberOfItems,
+    }));
   },
 
   async read(id) {
     const meta = await get(`/playlists/${id}?${await cc()}`);
-    const refs = await pages(`/playlists/${id}/relationships/items?${await cc()}`);
+    const refs = await pages(
+      `/playlists/${id}/relationships/items?${await cc()}`,
+    );
     const ids = refs.filter((r) => r.type === "tracks").map((r) => r.id);
-    return { name: meta.data.attributes.name, source: `https://tidal.com/playlist/${id}`, tracks: await tracks(ids) };
+    return {
+      name: meta.data.attributes.name,
+      source: `https://tidal.com/playlist/${id}`,
+      tracks: await tracks(ids),
+    };
   },
 
   async find(track) {
     if (track.isrc) {
-      const doc = await get(`/tracks?${await cc()}&include=artists,albums&filter[isrc]=${track.isrc}`);
+      const doc = await get(
+        `/tracks?${await cc()}&include=artists,albums&filter[isrc]=${track.isrc}`,
+      );
       if (doc.data.length) return toFound(doc);
     }
     const query = encodeURIComponent(`${track.title} ${track.artist}`);
-    const doc = await get(`/searchResults?${await cc()}&include=tracks&filter[query]=${query}`);
-    const ids = (doc.included ?? []).filter((r: any) => r.type === "tracks").map((r: any) => r.id);
+    const doc = await get(
+      `/searchResults?${await cc()}&include=tracks&filter[query]=${query}`,
+    );
+    const ids = (doc.included ?? [])
+      .filter((r: any) => r.type === "tracks")
+      .map((r: any) => r.id);
     return tracks(ids.slice(0, 5));
   },
 
   async create(name, ids) {
     const playlist = await post("/playlists", {
-      data: { type: "playlists", attributes: { name, description: "Made with polyphony" } },
+      data: {
+        type: "playlists",
+        attributes: { name, description: "Made with polyphony" },
+      },
     });
     const id = playlist.data.id;
     for (let i = 0; i < ids.length; i += 50) {
-      const data = ids.slice(i, i + 50).map((track) => ({ id: track, type: "tracks" }));
+      const data = ids
+        .slice(i, i + 50)
+        .map((track) => ({ id: track, type: "tracks" }));
       await post(`/playlists/${id}/relationships/items`, { data });
     }
     return `https://tidal.com/playlist/${id}`;

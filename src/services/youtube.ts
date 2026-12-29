@@ -15,7 +15,8 @@ function loadGis(): Promise<void> {
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.onload = () => done();
-    script.onerror = () => fail(new Error("Cannot load the Google sign-in script."));
+    script.onerror = () =>
+      fail(new Error("Cannot load the Google sign-in script."));
     document.head.append(script);
   });
   return gis;
@@ -30,9 +31,12 @@ async function get(path: string, init?: RequestInit): Promise<any> {
   try {
     return await call(API + path, token.access, init);
   } catch (error) {
-    const reason = error instanceof HttpError && error.body?.error?.errors?.[0]?.reason;
+    const reason =
+      error instanceof HttpError && error.body?.error?.errors?.[0]?.reason;
     if (reason === "quotaExceeded")
-      throw new Error("The YouTube API quota is used up. It resets at midnight Pacific time.");
+      throw new Error(
+        "The YouTube API quota is used up. It resets at midnight Pacific time.",
+      );
     throw error;
   }
 }
@@ -41,7 +45,9 @@ async function pages(path: string): Promise<any[]> {
   const items = [];
   let pageToken = "";
   do {
-    const page = await get(`${path}&maxResults=50${pageToken && `&pageToken=${pageToken}`}`);
+    const page = await get(
+      `${path}&maxResults=50${pageToken && `&pageToken=${pageToken}`}`,
+    );
     items.push(...page.items);
     pageToken = page.nextPageToken ?? "";
   } while (pageToken);
@@ -49,7 +55,9 @@ async function pages(path: string): Promise<any[]> {
 }
 
 /** The API escapes HTML in titles. */
-const unescape = (s: string) => new DOMParser().parseFromString(s, "text/html").documentElement.textContent ?? s;
+const unescape = (s: string) =>
+  new DOMParser().parseFromString(s, "text/html").documentElement.textContent ??
+  s;
 
 /** Get artist and title from a video title and its channel ("Artist - Topic" or "Artist - Title"). */
 export function parse(title: string, channel = ""): Track {
@@ -73,11 +81,16 @@ export const youtube: Service = {
           client_id: config.google,
           scope: "https://www.googleapis.com/auth/youtube",
           callback: (r: any) => {
-            if (r.error) return fail(new Error(`YouTube sign-in failed: ${r.error}.`));
-            save("youtube", { access: r.access_token, expires: Date.now() + r.expires_in * 1000 });
+            if (r.error)
+              return fail(new Error(`YouTube sign-in failed: ${r.error}.`));
+            save("youtube", {
+              access: r.access_token,
+              expires: Date.now() + r.expires_in * 1000,
+            });
             done();
           },
-          error_callback: (e: any) => fail(new Error(`YouTube sign-in failed: ${e.message ?? e.type}.`)),
+          error_callback: (e: any) =>
+            fail(new Error(`YouTube sign-in failed: ${e.message ?? e.type}.`)),
         })
         .requestAccessToken(),
     );
@@ -85,7 +98,11 @@ export const youtube: Service = {
 
   async playlists() {
     const all = await pages("/playlists?part=snippet,contentDetails&mine=true");
-    return all.map((p) => ({ id: p.id, name: p.snippet.title, count: p.contentDetails?.itemCount }));
+    return all.map((p) => ({
+      id: p.id,
+      name: p.snippet.title,
+      count: p.contentDetails?.itemCount,
+    }));
   },
 
   async read(id) {
@@ -103,7 +120,9 @@ export const youtube: Service = {
 
   async find(track) {
     const q = encodeURIComponent(`${track.artist} ${track.title}`);
-    const result = await get(`/search?part=snippet&type=video&videoCategoryId=10&maxResults=5&q=${q}`);
+    const result = await get(
+      `/search?part=snippet&type=video&videoCategoryId=10&maxResults=5&q=${q}`,
+    );
     return result.items.map((i: any): Found => ({
       id: i.id.videoId,
       ...parse(unescape(i.snippet.title), unescape(i.snippet.channelTitle)),
@@ -121,7 +140,12 @@ export const youtube: Service = {
     for (const videoId of ids) {
       await get("/playlistItems?part=snippet", {
         method: "POST",
-        body: JSON.stringify({ snippet: { playlistId: playlist.id, resourceId: { kind: "youtube#video", videoId } } }),
+        body: JSON.stringify({
+          snippet: {
+            playlistId: playlist.id,
+            resourceId: { kind: "youtube#video", videoId },
+          },
+        }),
       });
     }
     return `https://music.youtube.com/playlist?list=${playlist.id}`;

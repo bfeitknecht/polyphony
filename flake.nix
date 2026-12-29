@@ -35,10 +35,10 @@
         default = pkgs.mkShellNoCC {
           packages = [
             (treefmt pkgs)
-            pkgs.bun
-            pkgs.static-web-server
             pkgs.just
-            pkgs.jq
+            pkgs.bun
+            pkgs.kubectl
+            pkgs.static-web-server
           ];
         };
       });
