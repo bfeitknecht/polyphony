@@ -1,7 +1,14 @@
 import { expect, test } from "bun:test";
 import { decode, encode } from "../src/share";
 import { songSource } from "../src/song";
-import { directLinks, readSongKey, songKey } from "../src/catalog";
+import { directLinks, readSongKey, songKey, releaseYear } from "../src/catalog";
+
+test("show the earliest known release year and omit missing dates", () => {
+  expect(releaseYear(["2021-01-01", undefined, "1987-08-01T00:00:00Z"])).toBe(
+    "1987",
+  );
+  expect(releaseYear([null, "", "unknown", "19870"])).toBeUndefined();
+});
 
 test("share provider IDs and reject malformed keys", () => {
   for (const key of [

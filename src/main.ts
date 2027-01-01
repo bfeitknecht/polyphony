@@ -143,7 +143,9 @@ async function showSong(source: string, known?: Shared) {
   if (location.hash !== hash) return;
   say("");
   $("song-name").textContent = song.title;
-  $("artist").textContent = song.artist;
+  $("artist").textContent = [song.artist, song.year]
+    .filter(Boolean)
+    .join(" · ");
   $("listen").replaceChildren(
     ...Array.from(song.links, ([name, href]) => anchor(name, href)),
   );

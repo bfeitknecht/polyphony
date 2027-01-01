@@ -57,13 +57,24 @@ type Row = {
   id: { value: string };
   title?: { value: string };
   artist?: { value: string };
+  date?: { value: string };
 };
 
+export function releaseYear(dates: unknown[]) {
+  const years = dates.flatMap((date) => {
+    const year =
+      typeof date === "string" && /^([1-9]\d{3})(?:-|$)/.exec(date)?.[1];
+    return year ? [year] : [];
+  });
+  return years.sort()[0];
+}
+
 async function recordings(pattern: string): Promise<Row[]> {
-  const query = `SELECT DISTINCT ?p ?id ?title ?artist WHERE {
+  const query = `SELECT DISTINCT ?p ?id ?title ?artist ?date WHERE {
     ${pattern}
     VALUES ?p { wdt:P2207 wdt:P1651 wdt:P10110 wdt:P4578 wdt:P2724 wdt:P13398 }
     ?song ?p ?id.
+    OPTIONAL { ?song (wdt:P577|wdt:P2550/wdt:P577) ?date }
     OPTIONAL { ?song rdfs:label ?title FILTER(lang(?title) IN ("en","mul")) }
     OPTIONAL { ?song wdt:P175 ?a. ?a rdfs:label ?artist FILTER(lang(?artist) IN ("en","mul")) }
   } LIMIT 30`;
@@ -114,10 +125,13 @@ async function appleMatch(track: Track) {
       song.trackName.toLowerCase() === track.title.toLowerCase() &&
       song.artistName.toLowerCase() === track.artist.toLowerCase() &&
       Number.isSafeInteger(song.trackId),
-  )?.trackId;
+  );
 }
 
-export async function resolveSong(input: string, known?: Track) {
+export async function resolveSong(
+  input: string,
+  known?: Track & { releaseDate?: string },
+) {
   const { source, api } = songSource(input);
   const ref = identify(source);
   // A video and a recording can have separate entries for the same work and performer.
@@ -143,13 +157,21 @@ export async function resolveSong(input: string, known?: Track) {
   const links = directLinks(source, rows);
   const title = metadata?.title || rows[0]?.title?.value || "Song";
   const artist = metadata?.artist || rows[0]?.artist?.value || "";
+  const dates = rows.map((row) => row.date?.value);
+  dates.push(metadata?.releaseDate);
   if (
     artist &&
     !links.has("Apple Music") &&
     new URL(source).hostname !== "music.apple.com"
   ) {
-    const id = await appleMatch({ title, artist }).catch(() => undefined);
-    if (id) links.set("Apple Music", `https://music.apple.com/us/song/${id}`);
+    const match = await appleMatch({ title, artist }).catch(() => undefined);
+    if (match) {
+      links.set(
+        "Apple Music",
+        `https://music.apple.com/us/song/${match.trackId}`,
+      );
+      dates.push(match.releaseDate);
+    }
   }
-  return { source, title, artist, links };
+  return { source, title, artist, year: releaseYear(dates), links };
 }

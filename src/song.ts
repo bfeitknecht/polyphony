@@ -73,7 +73,9 @@ export function songSource(input: string) {
   return { source: url.href };
 }
 
-export async function lookup(api: string): Promise<Track> {
+export async function lookup(
+  api: string,
+): Promise<Track & { releaseDate?: string }> {
   const response = await fetch(api, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error("Song lookup failed.");
   const data = await response.json();
@@ -92,5 +94,5 @@ export async function lookup(api: string): Promise<Track> {
   }
   if (artist && title.endsWith(` by ${artist}`))
     title = title.slice(0, -artist.length - 4);
-  return { title, artist };
+  return { title, artist, releaseDate: song?.releaseDate };
 }
