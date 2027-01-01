@@ -1,6 +1,8 @@
 /* 0xbf palette: one grey scale. Monospace, flat. State shows by shade and inversion. */
 :root {
   color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   --bg: #f2f2f2;
   --surface: #f7f7f7;
   --fg: #181818;
@@ -27,14 +29,14 @@
 body {
   margin: 0 auto;
   max-width: 38rem;
-  padding: 10vh 20px 48px;
+  padding: clamp(24px, 6vh, 56px) 16px 32px;
   background: var(--bg);
   color: var(--fg);
-  font: 14px/1.55 var(--mono);
+  font: 13px/1.5 var(--mono);
 }
 h1 {
-  font-size: 16px;
-  margin: 0 0 24px;
+  font-size: 14px;
+  margin: 0 0 16px;
 }
 h1 a,
 #listen a {
@@ -47,20 +49,20 @@ h1 a:hover,
 summary {
   cursor: pointer;
   color: var(--muted);
-  margin: 18px 0;
+  margin: 12px 0;
 }
 #song-name {
-  font-size: 23px;
+  font-size: 18px;
   line-height: 1.25;
 }
 #artist {
-  margin: 0 0 24px;
+  margin: 0 0 16px;
 }
 #song-share,
 #remote-share {
   border-top: 1px solid var(--border);
-  margin-top: 24px;
-  padding-top: 12px;
+  margin-top: 16px;
+  padding-top: 4px;
 }
 h2 {
   font-size: 16px;
@@ -69,7 +71,7 @@ h2 {
 section {
   overflow-wrap: anywhere;
   border-top: 1px solid var(--border);
-  padding: 16px 0;
+  padding: 12px 0;
 }
 a {
   color: inherit;
@@ -144,8 +146,8 @@ input {
   display: block;
   max-width: 100%;
   margin: 12px 0;
-  width: 156px;
-  height: 156px;
+  width: 128px;
+  height: auto;
   border-radius: var(--r);
 }
 #listen a {
@@ -159,7 +161,14 @@ input {
   padding: 10px 0;
 }
 #url {
-  font-size: 16px;
+  font-size: 14px;
+}
+@media (any-pointer: coarse) {
+  input,
+  select,
+  #url {
+    font-size: 16px;
+  }
 }
 #make,
 #copy-link {
@@ -170,7 +179,7 @@ input {
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 22px;
+  font-size: 18px;
 }
 #make:hover,
 #copy-link:hover {
