@@ -162,7 +162,7 @@ async function showSong(source: string, known?: Track) {
     .join(" · ");
   $("listen").replaceChildren(
     ...destinations(song.links, song).map(({ name, href, search }) => {
-      const a = anchor(name, href);
+      const a = anchor(search ? `Search ${name}` : name, href);
       a.title = search ? `Search ${name} for ${song.title}` : `Open in ${name}`;
       a.setAttribute("aria-label", a.title);
       if (search) a.className = "search";

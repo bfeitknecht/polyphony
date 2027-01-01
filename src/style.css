@@ -10,6 +10,9 @@
   --border: #d4d4d4;
   --border-strong: #a8a8a8;
   --r: 4px;
+  --title: 1rem;
+  --text: 0.8125rem;
+  --sub: 0.75rem;
   --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -36,19 +39,17 @@ body {
   padding: clamp(12px, 6svh, 56px) clamp(16px, 4vw, 24px) 24px;
   background: var(--bg);
   color: var(--fg);
-  font: 13px/1.5 var(--mono);
+  font: var(--text)/1.5 var(--mono);
 }
-h1 {
-  font-size: 1.25em;
-  margin: 0 0 12px;
+h1,
+h2 {
+  font-size: var(--title);
+  line-height: 1.25;
+  margin: 0 0 8px;
   letter-spacing: -0.02em;
 }
-h1 a,
-summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
+h1 {
+  margin-bottom: 12px;
 }
 h1 a,
 footer a,
@@ -63,7 +64,7 @@ footer {
   margin-top: auto;
   padding-block: 2rem 0.25rem;
   color: var(--muted);
-  font: 400 0.75rem/1.4 var(--mono);
+  font-size: var(--sub);
 }
 footer a:hover,
 footer a:focus-visible,
@@ -72,6 +73,7 @@ details[open] summary {
   color: var(--fg);
 }
 summary {
+  width: fit-content;
   list-style: none;
   cursor: pointer;
   color: var(--muted);
@@ -92,9 +94,6 @@ details[open] summary {
   flex: 1;
 }
 #song-name {
-  font-size: 1.35em;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
   margin: 0;
 }
 #artist {
@@ -121,9 +120,12 @@ details[open] summary {
 #qr-note {
   grid-column: 1 / -1;
 }
-h2 {
-  font-size: 16px;
-  margin: 0 0 8px;
+#artist,
+#source,
+#cost,
+#qr-note,
+#playlist > .muted {
+  font-size: var(--sub);
 }
 section {
   overflow-wrap: anywhere;
@@ -204,29 +206,17 @@ input {
 }
 #listen {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 12px;
   margin-top: 16px;
 }
 #listen a {
   display: flex;
-  gap: 7px;
   align-items: center;
   min-height: 36px;
-  font-weight: 500;
-}
-#listen .search::after {
-  content: "";
-  flex: none;
-  width: 12px;
-  height: 12px;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='6.5' cy='6.5' r='5'/%3E%3Cpath d='m10 10 5 5'/%3E%3C/svg%3E")
-    center / contain no-repeat;
 }
 #listen .search {
   color: var(--muted);
-  font-weight: 400;
 }
 #listen a:hover,
 #listen a:focus-visible {
@@ -275,23 +265,12 @@ input {
 #composer p {
   margin: 0 0 22px;
 }
-#song-form {
-  position: relative;
-}
-#song-form svg {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
 #url {
   display: block;
   appearance: none;
   width: 100%;
   min-height: 48px;
-  padding: 10px 12px 10px 44px;
+  padding: 10px 14px;
   border-color: var(--border);
   border-radius: 7px;
 }
@@ -310,10 +289,10 @@ input {
   padding: 10px 0;
 }
 @media (any-pointer: coarse) {
-  input,
-  select,
-  #url {
-    font-size: 16px;
+  :root {
+    --title: 1.125rem;
+    --text: 1rem;
+    --sub: 0.8125rem;
   }
   #listen a {
     min-height: 44px;
@@ -321,17 +300,14 @@ input {
 }
 #copy-link {
   appearance: none;
-  display: grid;
-  place-items: center;
-  height: 44px;
-  width: 44px;
+  padding: 12px;
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 18px;
 }
-#copy-link:hover {
-  background: var(--border);
+#copy-link:hover,
+#copy-link:focus-visible {
+  text-decoration: underline;
 }
 .list li {
   flex-wrap: wrap;
@@ -361,7 +337,7 @@ input {
 }
 .find {
   display: block;
-  font-size: 12px;
+  font-size: var(--sub);
 }
 .find a + a {
   margin-left: 1.5ch;
