@@ -6,8 +6,9 @@ import { finish } from "./oauth";
 import { spotify } from "./services/spotify";
 import { tidal } from "./services/tidal";
 import { youtube } from "./services/youtube";
-import { decode, encode, link } from "./share";
-import { lookup, songSource } from "./song";
+import { decode, encode, playlistRef, readPlaylistKey } from "./share";
+import { songSource } from "./song";
+import { readSongKey, resolveSong, songKey } from "./catalog";
 import type { Service, Shared } from "./types";
 
 // Only the services with a client ID in config.ts.
@@ -24,7 +25,6 @@ const searches = [
   ["Spotify", "https://open.spotify.com/search/"],
   ["TIDAL", "https://tidal.com/search?q="],
   ["YouTube Music", "https://music.youtube.com/search?q="],
-  ["YouTube", "https://www.youtube.com/results?search_query="],
   ["Apple Music", "https://music.apple.com/search?term="],
   ["Deezer", "https://www.deezer.com/search/"],
   ["Amazon Music", "https://music.amazon.com/search/"],
@@ -125,109 +125,65 @@ async function library(s: Service): Promise<void> {
 
 function setupSong(): void {
   const input = $<HTMLInputElement>("url");
-  const title = $<HTMLInputElement>("title");
-  const artist = $<HTMLInputElement>("artist");
   const make = $<HTMLButtonElement>("make");
-  $("song-form").oninput = () => {
-    if ($("song").previousElementSibling === $("composer"))
-      $("song").hidden = true;
-    say("");
-  };
-  input.oninput = () => {
-    title.value = artist.value = "";
-    $("details").hidden = true;
-    make.textContent = "Get link";
-  };
   $("song-form").onsubmit = (event) => {
     event.preventDefault();
     void run(make, async () => {
-      const { source, api } = songSource(input.value);
-      if ($("details").hidden && api) {
-        input.readOnly = true;
-        say("Looking up the song…");
-        try {
-          const track = await lookup(api);
-          title.value = track.title;
-          artist.value = track.artist;
-        } catch {
-          // The provider can refuse a lookup. Keep manual entry available.
-        } finally {
-          input.readOnly = false;
-        }
-      }
-      $("details").hidden = false;
-      if (!title.value.trim()) {
-        title.focus();
-        throw new Error(
-          "Enter the song title and artist, then select Get link.",
-        );
-      }
-      const track = { title: title.value.trim(), artist: artist.value.trim() };
-      await show(
-        { song: true, source, name: track.title, tracks: [track] },
-        true,
-      );
-      make.textContent = "Update link";
-      if (!track.artist)
-        say(
-          "The link uses the title only. Add the artist for better searches.",
-        );
+      location.hash =
+        playlistRef(input.value)?.key ??
+        songKey(songSource(input.value).source);
     });
   };
 }
 
+async function showSong(source: string, known?: Shared) {
+  const hash = location.hash;
+  say("Finding matches…");
+  const song = await resolveSong(source, known?.tracks[0]);
+  if (location.hash !== hash) return;
+  say("");
+  $("song-name").textContent = song.title;
+  $("artist").textContent = song.artist;
+  $("listen").replaceChildren(
+    ...Array.from(song.links, ([name, href]) => anchor(name, href)),
+  );
+  $("song").hidden = false;
+  displayShare("song-share", songKey(song.source));
+}
+
+function showRemote(key: string) {
+  const ref = readPlaylistKey(key);
+  const service = [spotify, tidal, youtube].find((s) => s.id === ref.service)!;
+  $("remote-name").textContent = `${service.label} playlist`;
+  const actions = $("remote-actions");
+  actions.replaceChildren(anchor(`Open in ${service.label}`, ref.source));
+  if (services.includes(service))
+    actions.append(
+      button("Load tracks", async () => {
+        if (!service.signedIn()) await signIn(service);
+        if (service.signedIn()) await show(await service.read(ref.id));
+      }),
+    );
+  $("remote").hidden = false;
+  displayShare("remote-share", key);
+}
+
 /** Show a playlist or song. Keep the fragment across reloads and sign-in. */
 async function show(p: Shared, keep = false): Promise<void> {
-  const fragment = await encode(p);
-  if (keep)
+  if (p.song && p.source) return showSong(p.source, p);
+  if (keep) {
+    const fragment = playlistRef(p.source ?? "")?.key ?? (await encode(p));
     history.replaceState(
       null,
       "",
       `${location.pathname}${location.search}#${fragment}`,
     );
+  }
   current = p;
   say("");
-  $("song").hidden = !p.song;
-  $("playlist").hidden = !!p.song;
+  $("remote").hidden = true;
+  $("playlist").hidden = false;
   $("share-out").hidden = true;
-  if (p.song) {
-    const track = p.tracks[0]!;
-    $("song-name").textContent = [track.artist, track.title]
-      .filter(Boolean)
-      .join(" — ");
-    const query = encodeURIComponent(`${track.artist} ${track.title}`.trim());
-    $("searches").replaceChildren(
-      ...searches.map(([label, url]) => anchor(label, url + query)),
-    );
-    const listen = $("listen");
-    listen.replaceChildren();
-    if (p.source) {
-      const source = songSource(p.source).source;
-      const url = new URL(source);
-      listen.append(anchor(`Open on ${url.hostname}`, source));
-      if (url.hostname === "www.youtube.com")
-        listen.append(
-          anchor(
-            "Open on YouTube Music",
-            `https://music.youtube.com${url.pathname}${url.search}`,
-          ),
-        );
-      if (url.hostname === "music.youtube.com")
-        listen.append(
-          anchor(
-            "Open on YouTube",
-            `https://www.youtube.com${url.pathname}${url.search}`,
-          ),
-        );
-      listen.append(
-        anchor("Find matches on Songlink", `https://song.link/${source}`),
-      );
-    }
-    if (keep) $("composer").after($("song"));
-    else $("composer").before($("song"));
-    await share();
-    return;
-  }
   $("name").textContent = p.name;
   $("source").replaceChildren(p.source ? anchor(p.source, p.source) : "");
   const rows = p.tracks.map((t) => {
@@ -293,23 +249,31 @@ async function convert(): Promise<void> {
 
 async function share(): Promise<void> {
   const playlist = current!;
-  const url = await link(playlist, `${location.origin}/`);
+  const key =
+    playlistRef(playlist.source ?? "")?.key ?? (await encode(playlist));
   if (current !== playlist) return;
-  $(playlist.song ? "song-share" : "playlist-share").append($("share-out"));
+  displayShare("playlist-share", key);
+}
+
+function displayShare(parent: string, key: string) {
+  const url = `${location.origin}/#${key}`;
+  $(parent).append($("share-out"));
   $<HTMLInputElement>("share-link").value = url;
+  const qr = $<HTMLAnchorElement>("qr");
   try {
     const code = qrcode(0, "L");
     code.addData(url);
     code.make();
-    $("qr").innerHTML = code.createSvgTag({
+    const svg = code.createSvgTag({
       cellSize: 4,
       margin: 16,
     });
+    qr.href = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    qr.querySelector("img")!.src = qr.href;
+    qr.hidden = false;
     $("qr-note").textContent = "";
-    $("download-qr").hidden = false;
   } catch {
-    $("download-qr").hidden = true;
-    $("qr").replaceChildren();
+    qr.hidden = true;
     $("qr-note").textContent =
       `The link has ${url.length} characters. That is too long for a QR code (the maximum is about 2,900). Share the link.`;
   }
@@ -328,10 +292,19 @@ async function download(
 }
 
 async function openFragment(): Promise<void> {
+  say("");
+  current = null;
+  for (const id of ["song", "playlist", "remote", "library"])
+    $(id).hidden = true;
+  $("composer").hidden = !!location.hash;
   if (!location.hash) return;
   try {
-    await show(await decode(location.hash));
+    const key = location.hash.slice(1);
+    if (key.startsWith("p/")) showRemote(key);
+    else if (key.startsWith("v1.")) await show(await decode(key));
+    else await showSong(readSongKey(key));
   } catch (error) {
+    $("composer").hidden = false;
     say((error as Error).message);
   }
 }
@@ -360,7 +333,6 @@ async function start(): Promise<void> {
     );
     say("Link copied.");
   });
-  on("download-qr", () => download("image/svg+xml", "svg", $("qr").innerHTML));
   on("copy-md", async () => {
     await navigator.clipboard.writeText(markdown(current!));
     say("Markdown copied.");

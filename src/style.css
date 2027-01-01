@@ -26,15 +26,41 @@
 }
 body {
   margin: 0 auto;
-  max-width: 64rem;
-  padding: 24px 16px 48px;
+  max-width: 38rem;
+  padding: 10vh 20px 48px;
   background: var(--bg);
   color: var(--fg);
   font: 14px/1.55 var(--mono);
 }
 h1 {
-  font-size: 20px;
-  margin: 0;
+  font-size: 16px;
+  margin: 0 0 24px;
+}
+h1 a,
+#listen a {
+  text-decoration: none;
+}
+h1 a:hover,
+#listen a:hover {
+  text-decoration: underline;
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  margin: 18px 0;
+}
+#song-name {
+  font-size: 23px;
+  line-height: 1.25;
+}
+#artist {
+  margin: 0 0 24px;
+}
+#song-share,
+#remote-share {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 12px;
 }
 h2 {
   font-size: 16px;
@@ -114,30 +140,44 @@ input {
   color: var(--bg);
   overflow-wrap: anywhere;
 }
-#qr svg {
+#qr img {
   display: block;
   max-width: 100%;
   margin: 12px 0;
-  width: 240px;
-  height: 240px;
+  width: 156px;
+  height: 156px;
   border-radius: var(--r);
 }
-#searches a,
 #listen a {
-  padding: 6px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r);
+  padding: 8px 0;
+  margin-right: 14px;
 }
-@media (max-width: 560px) {
-  #song-form .row {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  #song-form input,
-  button {
-    padding: 9px;
-  }
+#url,
+#share-link {
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+}
+#url {
+  font-size: 16px;
+}
+#make,
+#copy-link {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+}
+#make:hover,
+#copy-link:hover {
+  background: var(--border);
+}
+.list li {
+  flex-wrap: wrap;
 }
 
 .tracks {

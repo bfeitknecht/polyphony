@@ -62,6 +62,14 @@ export function songSource(input: string) {
       api: `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(source)}`,
     };
   }
+  if (["tidal.com", "www.tidal.com", "listen.tidal.com"].includes(hostname)) {
+    const id = /\/track\/(\d+)\/?$/.exec(pathname)?.[1];
+    if (id) return { source: `https://tidal.com/track/${id}` };
+  }
+  if (["deezer.com", "www.deezer.com"].includes(hostname)) {
+    const id = /\/track\/(\d+)\/?$/.exec(pathname)?.[1];
+    if (id) return { source: `https://www.deezer.com/track/${id}` };
+  }
   return { source: url.href };
 }
 

@@ -1,5 +1,34 @@
 import { expect, test } from "bun:test";
-import { clean, decode, encode, link } from "../src/share";
+import {
+  clean,
+  decode,
+  encode,
+  link,
+  playlistRef,
+  readPlaylistKey,
+} from "../src/share";
+
+test("playlist links use validated IDs without tracking data", () => {
+  for (const source of [
+    "https://open.spotify.com/playlist/abc?si=test",
+    "https://tidal.com/playlist/abc",
+    "https://www.youtube.com/playlist?list=abc&si=tracking",
+  ]) {
+    const ref = playlistRef(source)!;
+    expect(ref.key).toBe(`p/${ref.service}/abc`);
+    expect(readPlaylistKey(ref.key)).toEqual(ref);
+  }
+  expect(
+    playlistRef("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=abc"),
+  ).toBeUndefined();
+  for (const key of [
+    "p/spotify/a/b",
+    "p/youtube/abc&x=123",
+    "p/tidal/..",
+    "p/unknown/abc",
+  ])
+    expect(() => readPlaylistKey(key)).toThrow();
+});
 
 // The test vector from exhib (Python zlib, raw DEFLATE).
 const vector =

@@ -3,27 +3,27 @@
 Share songs and convert playlists at [polyphony.0xbf.ch](https://polyphony.0xbf.ch). It is a static
 single-page app. Everything runs in the browser: there is no server code and no database.
 
-- Paste a public HTTPS song link and select **Get link**. The browser asks Spotify, YouTube,
-  Apple Music or SoundCloud for song details. Check the title and artist. Enter missing details
-  for other services. Select **Update link** after edits. Copy the link or download the QR code
+- Paste a public HTTPS song link and press Enter. Copy the link or select the QR code to save it
   as SVG. No sign-in is necessary.
-- Recipients can open the original link, find matches on Songlink or search eight services.
-  Songlink gets the source URL only when you open its link. Matches depend on each catalog.
+- The browser requests song details from Spotify, YouTube, Apple Music or SoundCloud. It checks
+  Wikidata for related recordings and Apple Music for the same artist and title. These services
+  receive the public ID or song details. The page shows only direct links. Some songs have only
+  the original link. Different versions can share a title.
 - Sign in to Spotify, TIDAL or YouTube Music, list your playlists and read the tracks of one.
 - Convert a playlist to another service. polyphony matches each track by ISRC first (Spotify and
   TIDAL), then by normalized title and artist with a simple score. Each track shows "matched", "low
   confidence" or "not found". polyphony adds the matched and low-confidence tracks to a new private
   playlist.
-- Share a playlist as a link and a QR code. The [link](docs/share-links.md) holds the full track list. A visitor
-  opens it, picks a service, signs in and imports the playlist. Each track also has search links for
+- Share a Spotify, YouTube or TIDAL playlist by [ID](docs/share-links.md). The recipient needs access
+  to the original playlist. **Load tracks** reads the current tracks after sign-in when the service
+  is configured. Each track also has search links for
   Spotify, TIDAL, YouTube Music, Apple Music, Deezer, Amazon Music and SoundCloud. These work without
   a sign-in.
 - Export a playlist as Markdown (copy it or download a `.md` file) or as CSV with the columns `title`,
   `artist`, `album` and `isrc`. Import tools such as TuneMyMusic or Soundiiz read the CSV file. Use
   them for services that polyphony cannot write to, for example Apple Music.
 
-Apple Music has no API module: its API needs the paid Apple Developer Program and a new developer
-token at least every 6 months.
+Apple Music supports public lookup only. Playlist conversion needs a paid Apple Developer account.
 
 ## Develop
 
@@ -41,6 +41,8 @@ The image serves `dist/` with static-web-server on port 8080. Run it as a Knativ
 ```sh
 kn service create polyphony --image ghcr.io/bfeitknecht/polyphony:<tag> --port 8080 -n whimsy
 ```
+
+For an existing service, run `kn service update polyphony --image ghcr.io/bfeitknecht/polyphony:<tag> -n whimsy`.
 
 ## Documentation
 

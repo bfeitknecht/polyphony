@@ -9,48 +9,40 @@
   </head>
   <body>
     <header>
-      <h1>polyphony</h1>
-      <p class="muted">
-        Share a song or convert a playlist. Everything runs in your browser.
-      </p>
+      <h1><a href="/">polyphony</a></h1>
     </header>
     <p id="message" role="status" hidden></p>
 
     <section id="song" hidden>
       <h2 id="song-name"></h2>
+      <p id="artist" class="muted"></p>
+      <p class="muted">Open in</p>
       <div id="listen" class="row"></div>
-      <p class="muted">Search for this song on</p>
-      <div id="searches" class="row"></div>
       <div id="song-share"></div>
     </section>
     <section id="composer">
-      <h2><label for="url">Share a song</label></h2>
       <form id="song-form">
         <div class="row">
           <input
             id="url"
             type="url"
             required
-            placeholder="Paste a public song link"
+            aria-label="Song or playlist link"
+            placeholder="Paste a song or playlist link"
+            maxlength="2048"
           />
-          <button id="make">Get link</button>
-        </div>
-        <p class="muted">
-          Spotify, YouTube, Apple Music and SoundCloud can fill in song details.
-          For other services, enter them yourself.
-        </p>
-        <div id="details" hidden>
-          <div class="row">
-            <label for="title">Title</label><input id="title" maxlength="250" />
-            <label for="artist">Artist</label
-            ><input id="artist" maxlength="250" />
-          </div>
+          <button id="make" aria-label="Get link" title="Get link">→</button>
         </div>
       </form>
+      <details>
+        <summary>My playlists</summary>
+        <ul id="services" class="list"></ul>
+      </details>
     </section>
-    <section>
-      <h2>Services</h2>
-      <ul id="services" class="list"></ul>
+    <section id="remote" hidden>
+      <h2 id="remote-name"></h2>
+      <div id="remote-actions" class="row"></div>
+      <div id="remote-share"></div>
     </section>
 
     <section id="library" hidden>
@@ -79,10 +71,26 @@
         <div id="share-out" hidden>
           <div class="row">
             <input id="share-link" readonly aria-label="Share link" />
-            <button id="copy-link">Copy link</button>
+            <button id="copy-link" aria-label="Copy link" title="Copy link">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <rect x="7" y="7" width="11" height="11" rx="2" />
+                <path
+                  d="M13 5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h2"
+                />
+              </svg>
+            </button>
           </div>
-          <div id="qr"></div>
-          <button id="download-qr">Download QR code (.svg)</button>
+          <a id="qr" download="polyphony.svg" title="Save QR code" hidden
+            ><img alt="Download QR code"
+          /></a>
           <p id="qr-note" class="muted"></p>
         </div>
       </div>

@@ -1,6 +1,49 @@
 import { expect, test } from "bun:test";
 import { decode, encode } from "../src/share";
 import { songSource } from "../src/song";
+import { directLinks, readSongKey, songKey } from "../src/catalog";
+
+test("share provider IDs and reject malformed keys", () => {
+  for (const key of [
+    "m/dQw4w9WgXcQ",
+    "s/4PTG3Z6ehGkBFwjybzWkR8",
+    "a/123",
+    "t/123",
+    "d/123",
+    "z/B0DZTSF3YS",
+  ]) {
+    expect(songKey(readSongKey(key))).toBe(key);
+  }
+  const fallback = "https://soundcloud.com/test/one?x=123";
+  expect(readSongKey(songKey(fallback))).toBe(
+    "https://soundcloud.com/test/one",
+  );
+  for (const key of [
+    "s/123",
+    "y/../../bad",
+    "a/123?x=1",
+    "url/javascript:alert(1)",
+  ])
+    expect(() => readSongKey(key)).toThrow();
+});
+
+test("show one YouTube link and only valid catalog URLs", () => {
+  const source = "https://music.youtube.com/watch?v=dQw4w9WgXcQ";
+  const row = (property: string, id: string) => ({
+    p: { value: `http://www.wikidata.org/prop/direct/${property}` },
+    id: { value: id },
+  });
+  const links = directLinks(source, [
+    row("P1651", "12345678901"),
+    row("P2207", "4PTG3Z6ehGkBFwjybzWkR8"),
+    row("P2724", "../bad"),
+    row("P10110", "javascript:alert(1)"),
+  ]);
+  expect([...links]).toEqual([
+    ["YouTube", source],
+    ["Spotify", "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8"],
+  ]);
+});
 
 test("strip tracking and playlist parameters from song links", () => {
   const video = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";

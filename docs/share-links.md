@@ -1,5 +1,18 @@
 # Share links
 
+## Provider IDs
+
+- `#y/<id>` opens YouTube. `#m/<id>` opens YouTube Music. Both use a single YouTube entry.
+- `#s/<id>`, `#a/<id>`, `#t/<id>`, `#d/<id>` and `#z/<id>` use Spotify, Apple Music (US),
+  TIDAL, Deezer and Amazon Music track IDs.
+- `#url/<encoded URL>` preserves other public HTTPS links. Share only public URLs.
+- `#p/<service>/<id>` opens a Spotify, TIDAL or YouTube playlist. The service controls access.
+  Changes to the original playlist also change what the recipient sees.
+
+The browser resolves IDs on each visit. The Whimsy service needs no persistent volume.
+
+## Playlist snapshots
+
 This format is a fixed contract. The exhib gallery makes these links in Python.
 
 ```

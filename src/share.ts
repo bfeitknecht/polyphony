@@ -2,6 +2,55 @@
 // <payload> is base64url (no padding) of raw DEFLATE of the UTF-8 JSON of a `Shared` value.
 import type { Shared, Track } from "./types";
 
+const playlistURLs = {
+  spotify: "https://open.spotify.com/playlist/",
+  youtube: "https://music.youtube.com/playlist?list=",
+  tidal: "https://tidal.com/playlist/",
+};
+
+export function playlistRef(source: string) {
+  const url = URL.parse(source);
+  if (!url || url.protocol !== "https:" || url.username || url.password) return;
+  const host = url.hostname;
+  let service: keyof typeof playlistURLs;
+  let id: string | null | undefined;
+  if (
+    [
+      "www.youtube.com",
+      "youtube.com",
+      "music.youtube.com",
+      "m.youtube.com",
+    ].includes(host) &&
+    url.pathname === "/playlist"
+  ) {
+    service = "youtube";
+    id = url.searchParams.get("list");
+  } else {
+    if (host === "open.spotify.com") service = "spotify";
+    else if (["tidal.com", "listen.tidal.com"].includes(host))
+      service = "tidal";
+    else return;
+    id = /^\/(?:intl-[\w-]+\/)?playlist\/([\w-]+)\/?$/.exec(url.pathname)?.[1];
+  }
+  if (!id || !/^[\w-]{1,128}$/.test(id)) return;
+  return {
+    service,
+    id,
+    source: playlistURLs[service] + id,
+    key: `p/${service}/${id}`,
+  };
+}
+
+export function readPlaylistKey(key: string) {
+  for (const [service, prefix] of Object.entries(playlistURLs)) {
+    if (key.startsWith(`p/${service}/`)) {
+      const ref = playlistRef(prefix + key.slice(service.length + 3));
+      if (ref?.key === key) return ref;
+    }
+  }
+  throw new Error("Invalid playlist link.");
+}
+
 const text = (v: unknown): string | undefined =>
   typeof v === "string" && v.trim() ? v : undefined;
 
