@@ -10,7 +10,8 @@ matching and conversion run in the browser. One Bun process serves the page and 
   receive the public ID or song details. Select a service to open a direct match. Links that start
   with **Search** open a search on that service. If the title is missing, enter the title and artist to find matches.
   Different versions can share a title.
-- Sign in to Spotify, TIDAL or YouTube Music at the top of the page. Then select one of your playlists.
+- Sign in to Spotify, TIDAL or YouTube Music with its logo at the top of the page. The logo is bright
+  when you are signed in. Select it again to sign out. Then select one of your playlists.
 - Convert a playlist to another service. polyphony matches each track by ISRC first (Spotify and
   TIDAL), then by normalized title and artist with a simple score. Each track shows "matched", "low
   confidence" or "not found". polyphony adds the matched and low-confidence tracks to a new private

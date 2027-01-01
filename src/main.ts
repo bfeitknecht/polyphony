@@ -84,19 +84,20 @@ function logo(path: string): SVGElement {
   return svg as SVGElement;
 }
 
-/** Show the sign-in buttons and a list of playlists for each signed-in service. */
+/** Show one logo for each service (bright when signed in) and a list of playlists for each signed-in service. */
 function renderServices(): void {
   $("accounts").replaceChildren(
     ...services.map((s) => {
       const signedIn = s.signedIn();
-      const b = button(signedIn ? "Sign out" : "Sign in", async () => {
+      const b = button("", async () => {
         if (signedIn) s.signOut();
         else await s.signIn();
         renderServices();
       });
       b.title = signedIn ? `Sign out of ${s.label}` : `Sign in with ${s.label}`;
       b.setAttribute("aria-label", b.title);
-      b.prepend(logo(s.icon));
+      b.classList.toggle("on", signedIn);
+      b.append(logo(s.icon));
       return b;
     }),
   );

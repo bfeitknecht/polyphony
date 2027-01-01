@@ -61,26 +61,24 @@ h1 {
 }
 #accounts {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  /* The logo lines up with the right edge. The button around it is larger. */
+  margin: -8px -8px -8px 0;
 }
 #accounts button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
+  padding: 8px;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: var(--sub);
 }
+#accounts .on,
 #accounts button:hover:not(:disabled),
 #accounts button:focus-visible {
   color: var(--fg);
 }
 #accounts svg {
-  width: 16px;
-  height: 16px;
+  display: block;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 h1 a,
