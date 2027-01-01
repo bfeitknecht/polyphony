@@ -1,8 +1,14 @@
 # polyphony
 
-A playlist converter and sharer at [polyphony.0xbf.ch](https://polyphony.0xbf.ch). It is a static
+Share songs and convert playlists at [polyphony.0xbf.ch](https://polyphony.0xbf.ch). It is a static
 single-page app. Everything runs in the browser: there is no server code and no database.
 
+- Paste a public HTTPS song link and select **Get link**. The browser asks Spotify, YouTube,
+  Apple Music or SoundCloud for song details. Check the title and artist. Enter missing details
+  for other services. Select **Update link** after edits. Copy the link or download the QR code
+  as SVG. No sign-in is necessary.
+- Recipients can open the original link, find matches on Songlink or search eight services.
+  Songlink gets the source URL only when you open its link. Matches depend on each catalog.
 - Sign in to Spotify, TIDAL or YouTube Music, list your playlists and read the tracks of one.
 - Convert a playlist to another service. polyphony matches each track by ISRC first (Spotify and
   TIDAL), then by normalized title and artist with a simple score. Each track shows "matched", "low

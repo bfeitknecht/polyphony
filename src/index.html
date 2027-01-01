@@ -11,11 +11,43 @@
     <header>
       <h1>polyphony</h1>
       <p class="muted">
-        Convert and share playlists. Everything runs in your browser.
+        Share a song or convert a playlist. Everything runs in your browser.
       </p>
     </header>
     <p id="message" role="status" hidden></p>
 
+    <section id="song" hidden>
+      <h2 id="song-name"></h2>
+      <div id="listen" class="row"></div>
+      <p class="muted">Search for this song on</p>
+      <div id="searches" class="row"></div>
+      <div id="song-share"></div>
+    </section>
+    <section id="composer">
+      <h2><label for="url">Share a song</label></h2>
+      <form id="song-form">
+        <div class="row">
+          <input
+            id="url"
+            type="url"
+            required
+            placeholder="Paste a public song link"
+          />
+          <button id="make">Get link</button>
+        </div>
+        <p class="muted">
+          Spotify, YouTube, Apple Music and SoundCloud can fill in song details.
+          For other services, enter them yourself.
+        </p>
+        <div id="details" hidden>
+          <div class="row">
+            <label for="title">Title</label><input id="title" maxlength="250" />
+            <label for="artist">Artist</label
+            ><input id="artist" maxlength="250" />
+          </div>
+        </div>
+      </form>
+    </section>
     <section>
       <h2>Services</h2>
       <ul id="services" class="list"></ul>
@@ -43,13 +75,16 @@
         <button id="download-md">Download .md</button>
         <button id="download-csv">Download .csv</button>
       </div>
-      <div id="share-out" hidden>
-        <div class="row">
-          <input id="share-link" readonly aria-label="Share link" />
-          <button id="copy-link">Copy link</button>
+      <div id="playlist-share">
+        <div id="share-out" hidden>
+          <div class="row">
+            <input id="share-link" readonly aria-label="Share link" />
+            <button id="copy-link">Copy link</button>
+          </div>
+          <div id="qr"></div>
+          <button id="download-qr">Download QR code (.svg)</button>
+          <p id="qr-note" class="muted"></p>
         </div>
-        <div id="qr"></div>
-        <p id="qr-note" class="muted"></p>
       </div>
       <p class="muted">
         To import the whole playlist, pick a service and convert (you sign in).

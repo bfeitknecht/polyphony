@@ -13,9 +13,10 @@ https://polyphony.0xbf.ch/?to=<service>#v1.<payload>
 - The JSON:
 
   ```
-  {"name": string, "source"?: https URL, "tracks": [{"title": string, "artist": string, "album"?: string, "isrc"?: string}]}
+   {"name": string, "source"?: https URL, "song"?: true, "tracks": [{"title": string, "artist": string, "album"?: string, "isrc"?: string}]}
   ```
 
+  Set `song` to `true` for a single song. A one-track playlist without this flag stays a playlist.
   Optional keys are left out when they are empty. Unknown keys are ignored. A payload that does not
   decode, or that has no tracks, gives a clear error message.
 

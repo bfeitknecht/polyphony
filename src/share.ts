@@ -27,6 +27,7 @@ export function clean(x: any): Shared {
   const source = text(x.source);
   return {
     name: text(x.name) ?? "Untitled playlist",
+    ...(x.song === true && tracks.length === 1 && { song: true as const }),
     ...(source?.startsWith("https://") && { source }),
     tracks,
   };

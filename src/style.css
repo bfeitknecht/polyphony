@@ -41,6 +41,7 @@ h2 {
   margin: 0 0 8px;
 }
 section {
+  overflow-wrap: anywhere;
   border-top: 1px solid var(--border);
   padding: 16px 0;
 }
@@ -114,9 +115,29 @@ input {
   overflow-wrap: anywhere;
 }
 #qr svg {
+  display: block;
+  max-width: 100%;
+  margin: 12px 0;
   width: 240px;
   height: 240px;
   border-radius: var(--r);
+}
+#searches a,
+#listen a {
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+@media (max-width: 560px) {
+  #song-form .row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  #song-form input,
+  button {
+    padding: 9px;
+  }
 }
 
 .tracks {

@@ -7,7 +7,12 @@ export type Track = {
 };
 
 /** A playlist with its tracks. This is the JSON in a share link. */
-export type Shared = { name: string; source?: string; tracks: Track[] };
+export type Shared = {
+  name: string;
+  source?: string;
+  tracks: Track[];
+  song?: true;
+};
 
 /** A track in a service catalog. `id` is what the service needs to add it. */
 export type Found = Track & { id: string };
