@@ -81,13 +81,18 @@ function button(
 function renderServices(): void {
   const rows = services.map((s) => {
     const li = el("li");
-    li.append(el("span", s.label));
-    if (!s.signedIn()) li.append(button("Sign in", () => signIn(s)));
+    if (!s.signedIn())
+      li.append(
+        button(`Sign in with ${s.label}`, () => signIn(s)),
+        " to browse your playlists.",
+      );
     else
       li.append(
-        button("My playlists", () => library(s)),
+        button(`Browse ${s.label} playlists`, () => library(s)),
+        " ",
         button("Sign out", async () => {
           s.signOut();
+          $("library").hidden = true;
           renderServices();
         }),
       );

@@ -55,10 +55,7 @@
           maxlength="2048"
         />
       </form>
-      <details>
-        <summary>My playlists</summary>
-        <ul id="services" class="list"></ul>
-      </details>
+      <ul id="services" class="list"></ul>
     </section>
     <section id="remote" hidden>
       <h2 id="remote-name"></h2>
@@ -92,7 +89,22 @@
         <div id="share-out" hidden>
           <div class="row">
             <input id="share-link" readonly aria-label="Share link" />
-            <button id="copy-link" aria-label="Copy link">Copy</button>
+            <button id="copy-link" aria-label="Copy link" title="Copy link">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <rect x="7" y="7" width="11" height="11" rx="2" />
+                <path
+                  d="M13 4V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"
+                />
+              </svg>
+            </button>
           </div>
           <a id="qr" download="polyphony.svg" title="Save QR code" hidden
             ><img alt="Download QR code"

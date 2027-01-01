@@ -67,31 +67,30 @@ footer {
   font-size: var(--sub);
 }
 footer a:hover,
-footer a:focus-visible,
-summary:hover,
-details[open] summary {
+footer a:focus-visible {
   color: var(--fg);
 }
-summary {
-  width: fit-content;
-  list-style: none;
-  cursor: pointer;
+#services {
+  margin-top: 14px;
   color: var(--muted);
-  margin-top: 16px;
+  font-size: var(--sub);
 }
-summary::-webkit-details-marker {
-  display: none;
+#services li {
+  display: block;
 }
-summary:hover,
-details[open] summary {
+#services button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--fg);
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
 }
-#services {
-  margin-top: 12px;
-}
-#services li > span {
-  flex: 1;
+#services button:hover,
+#services button:focus-visible {
+  text-decoration-color: currentColor;
 }
 #song-name {
   margin: 0;
@@ -116,6 +115,9 @@ details[open] summary {
   flex-wrap: nowrap;
   gap: 0;
   margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
 }
 #qr-note {
   grid-column: 1 / -1;
@@ -286,7 +288,7 @@ input {
   appearance: none;
   border: 0;
   background: transparent;
-  padding: 10px 0;
+  padding: 10px 0 10px 12px;
 }
 @media (any-pointer: coarse) {
   :root {
@@ -300,14 +302,18 @@ input {
 }
 #copy-link {
   appearance: none;
-  padding: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: var(--muted);
 }
 #copy-link:hover,
 #copy-link:focus-visible {
-  text-decoration: underline;
+  color: var(--fg);
 }
 .list li {
   flex-wrap: wrap;
