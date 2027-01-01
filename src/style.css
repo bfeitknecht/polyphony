@@ -27,6 +27,10 @@
   box-sizing: border-box;
 }
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   max-width: 36rem;
   padding: clamp(12px, 6svh, 56px) clamp(16px, 4vw, 24px) 24px;
@@ -35,9 +39,16 @@ body {
   font: 13px/1.5 var(--mono);
 }
 h1 {
-  font-size: 1em;
+  font-size: 1.25em;
   margin: 0 0 12px;
   letter-spacing: -0.02em;
+}
+h1 a,
+summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
 }
 h1 a,
 footer a,
@@ -49,8 +60,8 @@ h1 a:hover,
   text-decoration: underline;
 }
 footer {
-  margin-top: clamp(2rem, 5vw, 4rem);
-  padding-bottom: 0.25rem;
+  margin-top: auto;
+  padding-block: 2rem 0.25rem;
   color: var(--muted);
   font: 400 0.75rem/1.4 var(--mono);
 }
@@ -62,7 +73,6 @@ details[open] summary {
 }
 summary {
   list-style: none;
-  width: fit-content;
   cursor: pointer;
   color: var(--muted);
   margin-top: 16px;
@@ -258,41 +268,40 @@ input {
     width: 80px;
   }
 }
-#song-form .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
+#composer {
+  border: none;
+  padding-top: 0;
 }
-#url,
-#make {
-  appearance: none;
-  min-height: 42px;
-  padding: 8px 12px;
+#composer p {
+  margin: 0 0 22px;
+}
+#song-form {
+  position: relative;
+}
+#song-form svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
 }
 #url {
+  display: block;
+  appearance: none;
   width: 100%;
+  min-height: 48px;
+  padding: 10px 12px 10px 44px;
+  border-color: var(--border);
+  border-radius: 7px;
 }
 #url:focus {
-  outline: 2px solid var(--fg);
-  outline-offset: 1px;
+  outline: 1px solid var(--fg);
+  outline-offset: -1px;
 }
 #url::placeholder {
   color: var(--muted);
   opacity: 1;
-}
-#make {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: var(--bg);
-}
-#make:hover {
-  background: var(--muted);
-  border-color: var(--muted);
-}
-@media (max-width: 26rem) {
-  #song-form .row {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 #share-link {
   appearance: none;

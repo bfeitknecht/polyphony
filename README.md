@@ -3,7 +3,7 @@
 Share songs and convert playlists at [polyphony.0xbf.ch](https://polyphony.0xbf.ch). It is a static
 single-page app. Everything runs in the browser: there is no server code and no database.
 
-- Paste a public HTTPS song link and press Enter. Copy the link or select the QR code to save it
+- Paste a public HTTPS song link, or type it and press Enter. Copy the link or select the QR code to save it
   as SVG. No sign-in is necessary.
 - The browser requests song details from Spotify, YouTube, Apple Music or SoundCloud. It checks
   Wikidata for related recordings and Apple Music for the same artist and title. These services

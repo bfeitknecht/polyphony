@@ -121,14 +121,21 @@ async function library(s: Service): Promise<void> {
 
 function setupSong(): void {
   const input = $<HTMLInputElement>("url");
-  const make = $<HTMLButtonElement>("make");
-  $("song-form").onsubmit = (event) => {
+  const form = $<HTMLFormElement>("song-form");
+  input.addEventListener("input", (event) => {
+    say("");
+    if (event.inputType === "insertFromPaste" && input.validity.valid)
+      form.requestSubmit();
+  });
+  form.onsubmit = (event) => {
     event.preventDefault();
-    void run(make, async () => {
+    try {
       location.hash =
         playlistRef(input.value)?.key ??
         songKey(songSource(input.value).source);
-    });
+    } catch (error) {
+      say((error as Error).message);
+    }
   };
 }
 
