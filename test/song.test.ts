@@ -16,14 +16,24 @@ test("keep direct matches first and search each remaining catalog once", () => {
       p: { value: "http://www.wikidata.org/prop/direct/P4578" },
       id: { value: "123" },
     },
+    {
+      p: { value: "http://www.wikidata.org/prop/direct/P2724" },
+      id: { value: "456" },
+    },
   ]);
   const items = destinations(links, { artist: "A & B", title: "Song #2" });
   expect(items.slice(0, 2)).toEqual([
-    { name: "SoundCloud", href: source, search: false },
     { name: "TIDAL", href: "https://tidal.com/track/123", search: false },
+    { name: "SoundCloud", href: source, search: false },
   ]);
-  expect(new Set(items.map((i) => i.name)).size).toBe(12);
-  expect(items).toHaveLength(12);
+  expect(items.map((i) => i.name)).toEqual([
+    "TIDAL",
+    "SoundCloud",
+    "Spotify",
+    "Apple Music",
+    "YouTube",
+    "Bandcamp",
+  ]);
   expect(
     items
       .slice(2)

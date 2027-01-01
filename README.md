@@ -18,9 +18,7 @@ single-page app. Everything runs in the browser: there is no server code and no 
 - Share a Spotify, YouTube or TIDAL playlist by [ID](docs/share-links.md). The recipient needs access
   to the original playlist. **Load tracks** reads the current tracks after sign-in when the service
   is configured. Each track also has search links for
-  Spotify, TIDAL, YouTube Music, Apple Music, Deezer, Amazon Music, SoundCloud, Bandcamp, Qobuz,
-  Pandora, Audiomack and Yandex Music. These work without
-  a sign-in.
+  Spotify, Apple Music, YouTube Music, TIDAL, SoundCloud and Bandcamp. These work without a sign-in.
 - Export a playlist as Markdown (copy it or download a `.md` file) or as CSV with the columns `title`,
   `artist`, `album` and `isrc`. Import tools such as TuneMyMusic or Soundiiz read the CSV file. Use
   them for services that polyphony cannot write to, for example Apple Music.

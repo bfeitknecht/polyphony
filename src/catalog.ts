@@ -53,28 +53,18 @@ export const searches = [
   ["YouTube", "https://music.youtube.com/search?q="],
   ["TIDAL", "https://tidal.com/search?q="],
   ["SoundCloud", "https://soundcloud.com/search/sounds?q="],
-  ["Deezer", "https://www.deezer.com/search/"],
-  ["Amazon Music", "https://music.amazon.com/search/"],
   ["Bandcamp", "https://bandcamp.com/search?item_type=t&q="],
-  ["Qobuz", "https://www.qobuz.com/us-en/search?q="],
-  ["Pandora", "https://www.pandora.com/search/"],
-  ["Audiomack", "https://audiomack.com/search?q="],
-  ["Yandex Music", "https://music.yandex.ru/search?text="],
 ] as const;
 
 export function destinations(links: Map<string, string>, track: Track) {
-  const items = Array.from(links, ([name, href]) => ({
-    name,
-    href,
-    search: false,
-  }));
-  if (track.title) {
-    const query = encodeURIComponent(`${track.artist} ${track.title}`.trim());
-    for (const [name, prefix] of searches)
-      if (!links.has(name))
-        items.push({ name, href: prefix + query, search: true });
-  }
-  return items;
+  const query = encodeURIComponent(`${track.artist} ${track.title}`.trim());
+  return searches
+    .flatMap(([name, prefix]) => {
+      const href = links.get(name);
+      if (!href && !track.title) return [];
+      return [{ name, href: href ?? prefix + query, search: !href }];
+    })
+    .sort((a, b) => Number(a.search) - Number(b.search));
 }
 
 function identify(source: string) {
