@@ -7,7 +7,7 @@ single-page app. Everything runs in the browser: there is no server code and no 
   as SVG. No sign-in is necessary.
 - The browser requests song details from Spotify, YouTube, Apple Music or SoundCloud. It checks
   Wikidata for related recordings and Apple Music for the same artist and title. These services
-  receive the public ID or song details. An arrow opens a direct match. A magnifying glass
+  receive the public ID or song details. Select a service to open a direct match. A magnifying glass
   searches that service. If the title is missing, enter the title and artist to find matches.
   Different versions can share a title.
 - Sign in to Spotify, TIDAL or YouTube Music, list your playlists and read the tracks of one.
