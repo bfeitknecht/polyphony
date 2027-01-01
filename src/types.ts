@@ -1,12 +1,13 @@
-/** One track, as the share link and the Markdown export hold it. */
+/** One track, as the share link and the Markdown export hold it. `link` opens it in its own service. */
 export type Track = {
   title: string;
   artist: string;
   album?: string;
   isrc?: string;
+  link?: string;
 };
 
-/** A playlist with its tracks. This is the JSON in a share link. */
+/** A playlist or song with its tracks. This is the JSON that a share link stands for. */
 export type Shared = {
   name: string;
   source?: string;
@@ -21,6 +22,8 @@ export type Found = Track & { id: string };
 export type Service = {
   id: "spotify" | "tidal" | "youtube";
   label: string;
+  /** The logo: an SVG path for a 24 by 24 view box, from Simple Icons. */
+  icon: string;
   signedIn(): boolean;
   /** Spotify and TIDAL go to the sign-in page and come back with a redirect. */
   signIn(): Promise<void>;

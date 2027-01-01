@@ -1,7 +1,7 @@
 # polyphony
 
-Share songs and convert playlists at [polyphony.0xbf.ch](https://polyphony.0xbf.ch). It is a static
-single-page app. Everything runs in the browser: there is no server code and no database.
+Share songs and convert playlists at [polyphony.0xbf.ch](https://polyphony.0xbf.ch). Sign-in,
+matching and conversion run in the browser. One Bun process serves the page and keeps the share links in SQLite.
 
 - Paste a public HTTPS song link, or type it and press Enter. Copy the link or select the QR code to save it
   as SVG. No sign-in is necessary.
@@ -10,15 +10,14 @@ single-page app. Everything runs in the browser: there is no server code and no 
   receive the public ID or song details. Select a service to open a direct match. Links that start
   with **Search** open a search on that service. If the title is missing, enter the title and artist to find matches.
   Different versions can share a title.
-- Sign in to Spotify, TIDAL or YouTube Music, list your playlists and read the tracks of one.
+- Sign in to Spotify, TIDAL or YouTube Music at the top of the page. Then select one of your playlists.
 - Convert a playlist to another service. polyphony matches each track by ISRC first (Spotify and
   TIDAL), then by normalized title and artist with a simple score. Each track shows "matched", "low
   confidence" or "not found". polyphony adds the matched and low-confidence tracks to a new private
   playlist.
-- Share a Spotify, YouTube or TIDAL playlist by [ID](docs/share-links.md). The recipient needs access
-  to the original playlist. **Load tracks** reads the current tracks after sign-in when the service
-  is configured. Each track also has search links for
-  Spotify, Apple Music, YouTube Music, TIDAL, SoundCloud and Bandcamp. These work without a sign-in.
+- Share the [link](docs/share-links.md) of a song or playlist. It is ready when the page opens. The recipient sees
+  the tracks without a sign-in. Each track has a direct link to its own service and search links for the others:
+  Spotify, Apple Music, YouTube Music, TIDAL, SoundCloud and Bandcamp.
 - Export a playlist as Markdown (copy it or download a `.md` file) or as CSV with the columns `title`,
   `artist`, `album` and `isrc`. Import tools such as TuneMyMusic or Soundiiz read the CSV file. Use
   them for services that polyphony cannot write to, for example Apple Music.
@@ -36,13 +35,19 @@ just release --patch   # tag the next version (or --minor, --major), CI publishe
 
 ## Deploy
 
-The image serves `dist/` with static-web-server on port 8080. Run it as a Knative service:
+The site is a Knative service in `whimsy`. The links are on the volume `polyphony-files`. There is no backup.
+Without the volume the server does not start.
 
-```sh
-kn service create polyphony --image ghcr.io/bfeitknecht/polyphony:<tag> --port 8080 -n whimsy
+```nu
+# once
+r#'{"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"name":"polyphony-files","namespace":"whimsy"},
+"spec":{"accessModes":["ReadWriteOnce"],"storageClassName":"local-path-nvme1","resources":{"requests":{"storage":"2Gi"}}}}'# | kubectl create -f -
+(kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag>
+  --mount /data=pvc:polyphony-files --node-selector kubernetes.io/hostname=rbpi --scale-max 1
+  --request cpu=10m,memory=64Mi --limit memory=256Mi)
+# a new version
+kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag>
 ```
-
-For an existing service, run `kn service update polyphony --image ghcr.io/bfeitknecht/polyphony:<tag> -n whimsy`.
 
 ## Documentation
 

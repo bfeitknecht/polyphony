@@ -1,4 +1,5 @@
 .git/
 .direnv/
 node_modules/
+data/
 dist/

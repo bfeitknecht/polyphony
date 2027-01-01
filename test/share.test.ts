@@ -1,12 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  clean,
-  decode,
-  encode,
-  link,
-  playlistRef,
-  readPlaylistKey,
-} from "../src/share";
+import { clean, decode, playlistRef } from "../src/share";
 
 test("playlist links use validated IDs without tracking data", () => {
   for (const source of [
@@ -15,19 +8,18 @@ test("playlist links use validated IDs without tracking data", () => {
     "https://www.youtube.com/playlist?list=abc&si=tracking",
   ]) {
     const ref = playlistRef(source)!;
-    expect(ref.key).toBe(`p/${ref.service}/abc`);
-    expect(readPlaylistKey(ref.key)).toEqual(ref);
+    expect(ref.id).toBe("abc");
+    expect(playlistRef(ref.source)).toEqual(ref);
   }
   expect(
     playlistRef("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=abc"),
   ).toBeUndefined();
-  for (const key of [
-    "p/spotify/a/b",
-    "p/youtube/abc&x=123",
-    "p/tidal/..",
-    "p/unknown/abc",
+  for (const source of [
+    "https://open.spotify.com/playlist/a/b",
+    "https://tidal.com/playlist/..",
+    "https://example.com/playlist/abc",
   ])
-    expect(() => readPlaylistKey(key)).toThrow();
+    expect(playlistRef(source)).toBeUndefined();
 });
 
 // The test vector from exhib (Python zlib, raw DEFLATE).
@@ -45,20 +37,6 @@ test("decode the exhib test vector", async () => {
   });
 });
 
-test("encode and decode give the same playlist", async () => {
-  const p = await decode(new URL(vector).hash);
-  expect(await decode(await encode(p))).toEqual(p);
-});
-
-test("link adds the destination", async () => {
-  const url = await link(
-    { name: "x", tracks: [{ title: "a", artist: "b" }] },
-    "https://polyphony.0xbf.ch/",
-    "tidal",
-  );
-  expect(url).toStartWith("https://polyphony.0xbf.ch/?to=tidal#v1.");
-});
-
 test("clean drops empty and unknown keys", () => {
   const p = clean({
     name: "n",
@@ -73,6 +51,19 @@ test("clean drops empty and unknown keys", () => {
   expect(JSON.stringify(p)).toBe(
     '{"name":"n","tracks":[{"title":"t","artist":"a","isrc":"X"}]}',
   );
+});
+
+test("clean keeps a track link only for a known catalog", () => {
+  const link = (link: string) =>
+    clean({ tracks: [{ title: "t", link }] }).tracks[0]!.link;
+  const good = "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8";
+  expect(link(good)).toBe(good);
+  for (const bad of [
+    "javascript:alert(1)",
+    "https://example.com/track/1",
+    "https://open.spotify.com/track/../redirect",
+  ])
+    expect(link(bad)).toBeUndefined();
 });
 
 test("clean refuses a source that is not https", () => {

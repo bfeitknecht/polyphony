@@ -1,13 +1,7 @@
 import { expect, test } from "bun:test";
-import { decode, encode } from "../src/share";
+import { clean } from "../src/share";
 import { songSource } from "../src/song";
-import {
-  destinations,
-  directLinks,
-  readSongKey,
-  songKey,
-  releaseYear,
-} from "../src/catalog";
+import { destinations, directLinks, releaseYear } from "../src/catalog";
 
 test("keep direct matches first and search each remaining catalog once", () => {
   const source = "https://soundcloud.com/forss/flickermood";
@@ -47,35 +41,6 @@ test("show the earliest known release year and omit missing dates", () => {
     "1987",
   );
   expect(releaseYear([null, "", "unknown", "19870"])).toBeUndefined();
-});
-
-test("share provider IDs and reject malformed keys", () => {
-  for (const key of [
-    "m/dQw4w9WgXcQ",
-    "s/4PTG3Z6ehGkBFwjybzWkR8",
-    "a/123",
-    "t/123",
-    "d/123",
-    "z/B0DZTSF3YS",
-    "c/forss/flickermood",
-    "u/artist/song/track",
-    "b/1234567890",
-    "x/123456789",
-    "r/TR7jd43bvKqjZvc",
-  ]) {
-    expect(songKey(readSongKey(key))).toBe(key);
-  }
-  const fallback = "https://soundcloud.com/test/one?x=123";
-  expect(readSongKey(songKey(fallback))).toBe(
-    "https://soundcloud.com/test/one",
-  );
-  for (const key of [
-    "s/123",
-    "y/../../bad",
-    "a/123?x=1",
-    "url/javascript:alert(1)",
-  ])
-    expect(() => readSongKey(key)).toThrow();
 });
 
 test("show one YouTube link and only valid catalog URLs", () => {
@@ -131,13 +96,13 @@ test("reject invalid links and never fetch an unknown host", () => {
   expect(songSource("https://tidal.com/track/123").api).toBeUndefined();
 });
 
-test("preserve song details without changing one-track playlists", async () => {
+test("preserve song details without changing one-track playlists", () => {
   const playlist = {
     name: "Song",
     source: "https://tidal.com/track/123",
     tracks: [{ title: "Song", artist: "Bär & Co" }],
   };
-  expect(await decode(await encode(playlist))).toEqual(playlist);
+  expect(clean(playlist)).toEqual(playlist);
   const song = { ...playlist, song: true as const };
-  expect(await decode(await encode(song))).toEqual(song);
+  expect(clean(song)).toEqual(song);
 });

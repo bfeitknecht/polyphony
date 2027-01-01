@@ -3,43 +3,18 @@ import type { Track } from "./types";
 
 // Only construct links from known catalog IDs. Never use a URL from a search result.
 const catalogs = [
+  ["Spotify", "P2207", "https://open.spotify.com/track/", /^[a-zA-Z0-9]{22}$/],
+  ["YouTube", "P1651", "https://www.youtube.com/watch?v=", /^[\w-]{11}$/],
+  ["YouTube", "P1651", "https://music.youtube.com/watch?v=", /^[\w-]{11}$/],
+  ["Apple Music", "P10110", "https://music.apple.com/us/song/", /^\d+$/],
+  ["TIDAL", "P4578", "https://tidal.com/track/", /^\d+$/],
+  ["Deezer", "P2724", "https://www.deezer.com/track/", /^\d+$/],
+  ["SoundCloud", "P3040", "https://soundcloud.com/", /^[\w-]+\/[\w-]+$/],
+  ["Pandora", "P10136", "https://www.pandora.com/track/", /^TR[\w-]+$/],
+  ["Bandcamp", "P12341", "https://bandcamp.com/EmbeddedPlayer/track=", /^\d+$/],
+  ["Audiomack", "P13532", "https://audiomack.com/", /^[\w-]+\/song\/[\w-]+$/],
+  ["Yandex Music", "P13289", "https://music.yandex.ru/track/", /^\d+$/],
   [
-    "s",
-    "Spotify",
-    "P2207",
-    "https://open.spotify.com/track/",
-    /^[a-zA-Z0-9]{22}$/,
-  ],
-  ["y", "YouTube", "P1651", "https://www.youtube.com/watch?v=", /^[\w-]{11}$/],
-  [
-    "m",
-    "YouTube",
-    "P1651",
-    "https://music.youtube.com/watch?v=",
-    /^[\w-]{11}$/,
-  ],
-  ["a", "Apple Music", "P10110", "https://music.apple.com/us/song/", /^\d+$/],
-  ["t", "TIDAL", "P4578", "https://tidal.com/track/", /^\d+$/],
-  ["d", "Deezer", "P2724", "https://www.deezer.com/track/", /^\d+$/],
-  ["c", "SoundCloud", "P3040", "https://soundcloud.com/", /^[\w-]+\/[\w-]+$/],
-  ["r", "Pandora", "P10136", "https://www.pandora.com/track/", /^TR[\w-]+$/],
-  [
-    "b",
-    "Bandcamp",
-    "P12341",
-    "https://bandcamp.com/EmbeddedPlayer/track=",
-    /^\d+$/,
-  ],
-  [
-    "u",
-    "Audiomack",
-    "P13532",
-    "https://audiomack.com/",
-    /^[\w-]+\/song\/[\w-]+$/,
-  ],
-  ["x", "Yandex Music", "P13289", "https://music.yandex.ru/track/", /^\d+$/],
-  [
-    "z",
     "Amazon Music",
     "P13398",
     "https://music.amazon.com/tracks/",
@@ -67,26 +42,12 @@ export function destinations(links: Map<string, string>, track: Track) {
     .sort((a, b) => Number(a.search) - Number(b.search));
 }
 
-function identify(source: string) {
-  for (const [code, label, property, prefix, valid] of catalogs) {
+export function identify(source: string) {
+  for (const [label, property, prefix, valid] of catalogs) {
     if (!source.startsWith(prefix)) continue;
     const id = source.slice(prefix.length);
-    if (valid.test(id)) return { code, label, property, id };
+    if (valid.test(id)) return { label, property, id };
   }
-}
-
-export function songKey(source: string): string {
-  const ref = identify(source);
-  return ref ? `${ref.code}/${ref.id}` : `url/${encodeURIComponent(source)}`;
-}
-
-export function readSongKey(key: string): string {
-  if (key.startsWith("url/"))
-    return songSource(decodeURIComponent(key.slice(4))).source;
-  for (const [code, , , prefix, valid] of catalogs)
-    if (key.startsWith(`${code}/`) && valid.test(key.slice(2)))
-      return prefix + key.slice(2);
-  throw new Error("Invalid song link.");
 }
 
 type Row = {
@@ -109,7 +70,7 @@ export function releaseYear(dates: unknown[]) {
 async function recordings(pattern: string): Promise<Row[]> {
   const query = `SELECT DISTINCT ?p ?id ?title ?artist ?date WHERE {
     ${pattern}
-    VALUES ?p { ${[...new Set(catalogs.map(([, , property]) => `wdt:${property}`))].join(" ")} }
+    VALUES ?p { ${[...new Set(catalogs.map(([, property]) => `wdt:${property}`))].join(" ")} }
     ?song ?p ?id.
     OPTIONAL { ?song (wdt:P577|wdt:P2550/wdt:P577) ?date }
     OPTIONAL { ?song rdfs:label ?title FILTER(lang(?title) IN ("en","mul")) }
@@ -137,7 +98,7 @@ export function directLinks(source: string, rows: Row[]) {
     host;
   const links = new Map([[label, source]]);
   for (const row of rows) {
-    for (const [, name, property, prefix, valid] of catalogs) {
+    for (const [name, property, prefix, valid] of catalogs) {
       if (
         row.p.value.endsWith(`/${property}`) &&
         valid.test(row.id.value) &&

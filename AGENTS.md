@@ -4,9 +4,10 @@ GitHub is `origin`. Push there. The knot is a mirror. Run `just release` and `ju
 
 ## Boundaries
 
-- Everything runs in the browser. Do not add server code, a database or a secret.
+- Sign-in, matching and conversion run in the browser. The server (`src/server.ts`) only serves the page and stores share links. No secrets.
+- Anybody can write links: pass all input through `clean` (`src/share.ts`) and keep the limits.
 - Client IDs in `src/config.ts` are public. Tokens stay in `localStorage`.
-- The [share link format](docs/share-links.md) is a fixed contract with exhib. Old links must keep working.
+- The `#v1.` [link format](docs/share-links.md) is a fixed contract with exhib. These links and stored links must keep working.
 - The page shows the YouTube quota cost before it converts.
 
 ## Finish

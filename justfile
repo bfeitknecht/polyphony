@@ -7,12 +7,13 @@ export KUBECONFIG := justfile_directory() / ".." / "infra" / "kubeconfig"
 default:
     @just --list
 
-# Serve the app with live reload on http://127.0.0.1:8080/
+# Serve the app with live reload on http://127.0.0.1:8080/. The links are in data/.
 [arg("port", long)]
 serve port="8080": _deps
-    bun --hot serve.ts {{ quote(port) }}
+    mkdir -p data
+    PORT={{ quote(port) }} bun --hot src/server.ts
 
-# Build the site in dist/. --image: build the container image. --run: also start it on http://127.0.0.1:8080.
+# Build the server and the site in dist/. --image: build the container image. --run: also start it on http://127.0.0.1:8080.
 [arg("image", long, value="yes")]
 [arg("run", long, value="yes")]
 build image="" run="": _deps
@@ -20,12 +21,12 @@ build image="" run="": _deps
     set -euo pipefail
     if [[ -z "{{ image + run }}" ]]; then
         rm -rf dist
-        bun build ./src/index.html --outdir dist --minify
+        bun build ./src/server.ts --target bun --production --outdir dist
         exit
     fi
     docker buildx build --load -t polyphony:dev .
     if [[ -n "{{ run }}" ]]; then
-        exec docker run --rm --name polyphony -p 127.0.0.1:8080:8080 polyphony:dev
+        exec docker run --rm --name polyphony --tmpfs /data:mode=1777 -p 127.0.0.1:8080:8080 polyphony:dev
     fi
 
 # Format every file (treefmt.toml). --check only reports.

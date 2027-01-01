@@ -10,8 +10,29 @@
   <body>
     <header>
       <h1><a href="/">polyphony</a></h1>
+      <nav id="accounts" aria-label="Accounts"></nav>
     </header>
     <p id="message" role="status" hidden></p>
+
+    <section id="composer">
+      <p id="about" class="muted">
+        Share songs and convert playlists across music services.
+      </p>
+      <form id="song-form">
+        <input
+          id="url"
+          type="url"
+          enterkeyhint="go"
+          autocomplete="off"
+          spellcheck="false"
+          required
+          aria-label="Song or playlist link"
+          placeholder="Paste a song or playlist link"
+          maxlength="2048"
+        />
+      </form>
+      <div id="libraries"></div>
+    </section>
 
     <section id="song" hidden>
       <h2 id="song-name"></h2>
@@ -36,88 +57,59 @@
         </div>
       </form>
       <nav id="listen" aria-label="Open in a music service"></nav>
-      <div id="song-share"></div>
     </section>
-    <section id="composer">
-      <p class="muted">
-        Share songs and convert playlists across music services.
-      </p>
-      <form id="song-form">
-        <input
-          id="url"
-          type="url"
-          enterkeyhint="go"
-          autocomplete="off"
-          spellcheck="false"
-          required
-          aria-label="Song or playlist link"
-          placeholder="Paste a song or playlist link"
-          maxlength="2048"
-        />
-      </form>
-      <ul id="services" class="list"></ul>
-    </section>
+
     <section id="remote" hidden>
       <h2 id="remote-name"></h2>
       <div id="remote-actions" class="row"></div>
-      <div id="remote-share"></div>
-    </section>
-
-    <section id="library" hidden>
-      <h2 id="library-title"></h2>
-      <ul id="library-list" class="list"></ul>
     </section>
 
     <section id="playlist" hidden>
       <h2 id="name"></h2>
       <p id="source" class="muted"></p>
+    </section>
+
+    <div id="share-out" hidden>
       <div class="row">
-        <label
-          >Convert to
-          <select id="destination"></select
-        ></label>
-        <button id="convert">Convert</button>
+        <input id="share-link" readonly aria-label="Share link" />
+        <button id="copy-link" aria-label="Copy link" title="Copy link">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <rect x="7" y="7" width="11" height="11" rx="2" />
+            <path d="M13 4V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1" />
+          </svg>
+        </button>
       </div>
-      <p id="cost" class="muted"></p>
+      <a id="qr" download="polyphony.svg" title="Save QR code"
+        ><img alt="Download QR code"
+      /></a>
+    </div>
+
+    <section id="contents" hidden>
+      <div id="conversion">
+        <div class="row">
+          <label
+            >Convert to
+            <select id="destination"></select
+          ></label>
+          <button id="convert">Convert</button>
+        </div>
+        <p id="cost" class="muted"></p>
+      </div>
+      <p id="progress" role="status"></p>
+      <ol id="tracks" class="tracks"></ol>
       <div class="row">
-        <button id="share">Share link</button>
         <button id="copy-md">Copy Markdown</button>
         <button id="download-md">Download .md</button>
         <button id="download-csv">Download .csv</button>
       </div>
-      <div id="playlist-share">
-        <div id="share-out" hidden>
-          <div class="row">
-            <input id="share-link" readonly aria-label="Share link" />
-            <button id="copy-link" aria-label="Copy link" title="Copy link">
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <rect x="7" y="7" width="11" height="11" rx="2" />
-                <path
-                  d="M13 4V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"
-                />
-              </svg>
-            </button>
-          </div>
-          <a id="qr" download="polyphony.svg" title="Save QR code" hidden
-            ><img alt="Download QR code"
-          /></a>
-          <p id="qr-note" class="muted"></p>
-        </div>
-      </div>
-      <p class="muted">
-        To import the whole playlist, pick a service and convert (you sign in).
-        To listen without sign-in, open each track with its search links.
-      </p>
-      <p id="progress" role="status"></p>
-      <ol id="tracks" class="tracks"></ol>
     </section>
     <footer><a href="https://0xbf.ch/">0xbf.ch</a></footer>
   </body>

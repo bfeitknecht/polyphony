@@ -48,8 +48,40 @@ h2 {
   margin: 0 0 8px;
   letter-spacing: -0.02em;
 }
-h1 {
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
   margin-bottom: 12px;
+}
+h1 {
+  margin: 0;
+}
+#accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+#accounts button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--sub);
+}
+#accounts button:hover:not(:disabled),
+#accounts button:focus-visible {
+  color: var(--fg);
+}
+#accounts svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 h1 a,
 footer a,
@@ -70,28 +102,6 @@ footer a:hover,
 footer a:focus-visible {
   color: var(--fg);
 }
-#services {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: var(--sub);
-}
-#services li {
-  display: block;
-}
-#services button {
-  appearance: none;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--fg);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--border-strong);
-}
-#services button:hover,
-#services button:focus-visible {
-  text-decoration-color: currentColor;
-}
 #song-name {
   margin: 0;
 }
@@ -99,7 +109,8 @@ footer a:focus-visible {
   margin: 4px 0 0;
 }
 #artist:empty,
-#qr-note:empty {
+#cost:empty,
+#progress:empty {
   display: none;
 }
 #share-out:not([hidden]) {
@@ -108,8 +119,7 @@ footer a:focus-visible {
   align-items: center;
   gap: 12px;
   border-top: 1px solid var(--border);
-  margin-top: 12px;
-  padding-top: 14px;
+  padding-block: 14px;
 }
 #share-out .row {
   flex-wrap: nowrap;
@@ -119,14 +129,9 @@ footer a:focus-visible {
   border: 1px solid var(--border);
   border-radius: 7px;
 }
-#qr-note {
-  grid-column: 1 / -1;
-}
 #artist,
 #source,
-#cost,
-#qr-note,
-#playlist > .muted {
+#cost {
   font-size: var(--sub);
 }
 section {
@@ -140,6 +145,10 @@ a {
 .muted,
 .find a {
   color: var(--muted);
+}
+#source,
+#cost {
+  margin: 4px 0 0;
 }
 
 button,
@@ -179,19 +188,6 @@ input {
   align-items: center;
   margin: 8px 0;
 }
-.list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 6px;
-}
-.list li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
 #message {
   border: 1px solid var(--fg);
   border-radius: var(--r);
@@ -240,7 +236,7 @@ input {
   body {
     padding-block: 10px;
   }
-  h1 {
+  header {
     margin-bottom: 6px;
   }
   #song {
@@ -253,8 +249,7 @@ input {
     min-height: 28px;
   }
   #share-out:not([hidden]) {
-    margin-top: 8px;
-    padding-top: 10px;
+    padding-block: 10px;
   }
   #qr img {
     width: 80px;
@@ -275,6 +270,21 @@ input {
   padding: 10px 14px;
   border-color: var(--border);
   border-radius: 7px;
+}
+#libraries select {
+  display: block;
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 10px 40px 10px 14px;
+  /* One grey for both themes: an image cannot read the variables. */
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23808080' stroke-width='1.5'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E")
+    right 13px center / 17px no-repeat;
+  border-color: var(--border);
+  border-radius: 7px;
+  text-overflow: ellipsis;
 }
 #url:focus {
   outline: 1px solid var(--fg);
@@ -315,11 +325,8 @@ input {
 #copy-link:focus-visible {
   color: var(--fg);
 }
-.list li {
-  flex-wrap: wrap;
-}
-
 .tracks {
+  margin: 0;
   padding-left: 4ch;
 }
 .tracks li {

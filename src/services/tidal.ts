@@ -59,6 +59,7 @@ function toFound(doc: any): Found[] {
     artist: names(r, "artists").join(", "),
     album: names(r, "albums")[0],
     isrc: r.attributes.isrc,
+    link: `https://tidal.com/track/${r.id}`,
   }));
 }
 
@@ -83,6 +84,7 @@ async function tracks(ids: string[]): Promise<Found[]> {
 export const tidal: Service = {
   id: "tidal",
   label: "TIDAL",
+  icon: "M12.012 3.992L8.008 7.996 4.004 3.992 0 7.996 4.004 12l4.004-4.004L12.012 12l-4.004 4.004 4.004 4.004 4.004-4.004L12.012 12l4.004-4.004-4.004-4.004zM16.042 7.996l3.979-3.979L24 7.996l-3.979 3.979z",
   signedIn: () => load(pkce.name) !== null,
   signIn: () => authorize(pkce),
   signOut: () => save(pkce.name, null),
