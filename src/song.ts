@@ -85,6 +85,13 @@ export function songSource(input: string) {
   return { source: url.href };
 }
 
+/** A video title without "(Official Video)" and the like. */
+export const plainTitle = (title: string) =>
+  title.replace(
+    /\s*[(\[](official (?:music |lyric )?(?:video|audio)|4k remaster)[)\]]/gi,
+    "",
+  );
+
 export async function lookup(
   api: string,
 ): Promise<Track & { releaseDate?: string }> {
@@ -99,10 +106,7 @@ export async function lookup(
   if (data.provider_name === "YouTube") {
     const parts = /^(.+?) [-–—] (.+)$/.exec(title);
     artist = parts?.[1] ?? artist.replace(/ - Topic$/, "");
-    title = (parts?.[2] ?? title).replace(
-      /\s*[(\[](official (?:music )?(?:video|audio)|4k remaster)[)\]]/gi,
-      "",
-    );
+    title = plainTitle(parts?.[2] ?? title);
   }
   if (artist && title.endsWith(` by ${artist}`))
     title = title.slice(0, -artist.length - 4);

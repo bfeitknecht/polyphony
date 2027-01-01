@@ -1,6 +1,7 @@
 import { config } from "../config";
 import { call, HttpError } from "../http";
 import { load, save } from "../oauth";
+import { plainTitle } from "../song";
 import type { Found, Service, Track } from "../types";
 
 // YouTube Data API v3. Quota cost: 1 unit for a read, 100 for a search, 50 for an insert.
@@ -63,8 +64,11 @@ const unescape = (s: string) =>
 export function parse(title: string, channel = ""): Track {
   const parts = title.split(" - ");
   if (!channel.endsWith(" - Topic") && parts.length > 1)
-    return { artist: parts[0]!, title: parts.slice(1).join(" - ") };
-  return { artist: channel.replace(/ - Topic$/, ""), title };
+    return {
+      artist: parts[0]!,
+      title: plainTitle(parts.slice(1).join(" - ")),
+    };
+  return { artist: channel.replace(/ - Topic$/, ""), title: plainTitle(title) };
 }
 
 export const youtube: Service = {

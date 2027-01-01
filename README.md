@@ -16,6 +16,9 @@ matching and conversion run in the browser. One Bun process serves the page and 
   TIDAL), then by normalized title and artist with a simple score. Each track shows "matched", "low
   confidence" or "not found". polyphony adds the matched and low-confidence tracks to a new private
   playlist.
+- Paste the link of a public playlist from Spotify, Apple Music, YouTube or TIDAL. No sign-in is necessary. The server
+  reads the page that the service shows to everybody. Spotify and YouTube show the first 100 tracks there. These pages
+  are not an official API and can change (`src/public.ts`). A private playlist needs the sign-in.
 - Share the [link](docs/share-links.md) of a song or playlist. It is ready when the page opens. The recipient sees
   the tracks without a sign-in. Each track has a direct link to its own service and search links for the others:
   Spotify, Apple Music, YouTube Music, TIDAL, SoundCloud and Bandcamp.

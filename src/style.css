@@ -70,10 +70,15 @@ h1 {
   background: transparent;
   color: var(--muted);
 }
-#accounts .on,
-#accounts button:hover:not(:disabled),
-#accounts button:focus-visible {
+#accounts button:not(.on) svg {
+  opacity: 0.7;
+}
+#accounts .on {
   color: var(--fg);
+}
+/* Only the signed-in logo reacts: after a sign-out the pointer is still on it. */
+#accounts .on:hover {
+  color: var(--muted);
 }
 #accounts svg {
   display: block;
@@ -187,12 +192,29 @@ input {
   margin: 8px 0;
 }
 #message {
-  border: 1px solid var(--fg);
-  border-radius: var(--r);
-  padding: 8px 12px;
-  background: var(--fg);
-  color: var(--bg);
+  margin: 0 0 12px;
   overflow-wrap: anywhere;
+}
+#notice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+  pointer-events: none;
+}
+#notice.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 #qr img {
   display: block;

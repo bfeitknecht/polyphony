@@ -40,7 +40,7 @@ test("a weak match is low confidence, no match is missing", () => {
 test("parse YouTube titles", () => {
   expect(parse("Artist - Song (Official Video)", "Label")).toEqual({
     artist: "Artist",
-    title: "Song (Official Video)",
+    title: "Song",
   });
   expect(parse("Song", "Artist - Topic")).toEqual({
     artist: "Artist",

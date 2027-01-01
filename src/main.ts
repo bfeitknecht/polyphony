@@ -74,6 +74,15 @@ function button(
   return b;
 }
 
+let noticeTimer: Timer;
+/** Confirm an action for a moment at the bottom of the window. */
+function notice(text: string): void {
+  $("notice").textContent = text;
+  $("notice").classList.add("on");
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => $("notice").classList.remove("on"), 2500);
+}
+
 function logo(path: string): SVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -93,6 +102,8 @@ function renderServices(): void {
         if (signedIn) s.signOut();
         else await s.signIn();
         renderServices();
+        if (signedIn) notice(`Signed out of ${s.label}`);
+        else if (s.signedIn()) notice(`Signed in to ${s.label}`);
       });
       b.title = signedIn ? `Sign out of ${s.label}` : `Sign in with ${s.label}`;
       b.setAttribute("aria-label", b.title);
@@ -193,15 +204,30 @@ async function openLink(input: string): Promise<void> {
   const ref = playlistRef(input);
   if (!ref) return showSong(songSource(input).source);
   const service = services.find((s) => s.id === ref.service);
-  if (!service)
-    throw new Error("polyphony cannot read playlists of this service yet.");
   const turn = begin();
-  if (service.signedIn()) {
-    say("Loading the playlist…");
-    const playlist = await service.read(ref.id);
-    if (turn === view) await show(playlist);
+  say("Loading the playlist…");
+  // The sign-in reads all tracks. Spotify can refuse the playlists of others: then use the public page.
+  const own = service?.signedIn()
+    ? await service.read(ref.id).catch(() => null)
+    : null;
+  if (turn !== view) return;
+  if (own?.tracks.length) return show(own);
+  const response = await fetch(
+    `/api/playlist?${new URLSearchParams({ url: ref.source })}`,
+  );
+  const body = await response.json();
+  if (turn !== view) return;
+  if (response.ok) {
+    await show(body);
+    if (body.tracks.length >= 100)
+      say(
+        `A public ${ref.label} playlist stops at 100 tracks here.${service && !service.signedIn() ? " Sign in to read all." : ""}`,
+      );
     return;
   }
+  if (response.status !== 404 || !service || service.signedIn())
+    throw new Error(body.message);
+  say("This playlist is private or does not exist.");
   // The sign-in comes back to this address.
   const address = `/?${new URLSearchParams({ open: ref.source })}`;
   if (location.pathname + location.search !== address)
@@ -273,14 +299,13 @@ async function show(p: Shared, id?: string): Promise<void> {
   if (p.song && p.source) return showSong(p.source, p.tracks[0], id);
   begin();
   current = p;
-  const origin = playlistRef(p.source ?? "")?.service;
-  const label = [spotify, tidal, youtube].find((s) => s.id === origin)?.label;
+  const ref = playlistRef(p.source ?? "");
   const count = `${p.tracks.length} ${p.tracks.length === 1 ? "track" : "tracks"}`;
   $("name").textContent = p.name;
   $("source").replaceChildren(
     count,
     ...(p.source
-      ? [" · ", anchor(label ? `Open in ${label}` : p.source, p.source)]
+      ? [" · ", anchor(ref ? `Open in ${ref.label}` : p.source, p.source)]
       : []),
   );
   const rows = p.tracks.map((t) => {
@@ -305,7 +330,7 @@ async function show(p: Shared, id?: string): Promise<void> {
   $("tracks").replaceChildren(...rows);
   $("progress").textContent = "";
   // A conversion to the same service only makes a copy.
-  const targets = services.filter((s) => s.id !== origin);
+  const targets = services.filter((s) => s.id !== ref?.service);
   const select = $<HTMLSelectElement>("destination");
   select.replaceChildren(
     ...targets.map((s) => el("option", s.label, { value: s.id })),
@@ -443,7 +468,10 @@ function on(id: string, action: () => Promise<unknown>): void {
 }
 
 async function start(): Promise<void> {
+  const before = services.filter((s) => s.signedIn());
   const error = await finish();
+  const added = services.find((s) => s.signedIn() && !before.includes(s));
+  if (added) notice(`Signed in to ${added.label}`);
   setupSong();
   renderServices();
   $("destination").onchange = showCost;
@@ -452,11 +480,11 @@ async function start(): Promise<void> {
     await navigator.clipboard.writeText(
       $<HTMLInputElement>("share-link").value,
     );
-    say("Link copied.");
+    notice("Link copied");
   });
   on("copy-md", async () => {
     await navigator.clipboard.writeText(markdown(current!));
-    say("Markdown copied.");
+    notice("Markdown copied");
   });
   on("download-md", () => download("text/markdown", "md", markdown(current!)));
   on("download-csv", () => download("text/csv", "csv", csv(current!)));

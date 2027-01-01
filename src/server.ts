@@ -1,16 +1,31 @@
-// Serves the page and stores the share links. Sign-in, matching and conversion run in the browser.
+// Serves the page, stores the share links and reads public playlists. Sign-in, matching and conversion run in the browser.
 import index from "./index.html";
+import { readPublic } from "./public";
+import { playlistRef } from "./share";
 import { Store } from "./store";
 
 const WINDOW = 10 * 60_000;
 const PER_ADDRESS = 60;
 
 export function serve(store: Store, options: { port: number; host: string }) {
-  const saves = new Map<string, number>();
-  const timer = setInterval(() => saves.clear(), WINDOW);
+  const requests = new Map<string, number>();
+  const timer = setInterval(() => requests.clear(), WINDOW);
   timer.unref();
   const problem = (status: number, message: string) =>
     Response.json({ message }, { status });
+  /** Count the request. False when this address sent too many. */
+  const allowed = (request: Request, server: Bun.Server<unknown>) => {
+    // Traefik sets X-Real-Ip.
+    const address =
+      request.headers.get("X-Real-Ip") ??
+      server.requestIP(request)?.address ??
+      "";
+    const count = (requests.get(address) ?? 0) + 1;
+    requests.set(address, count);
+    return count <= PER_ADDRESS;
+  };
+  const busy = () =>
+    problem(429, "Too many requests. Try again in 10 minutes.");
 
   return Bun.serve({
     port: options.port,
@@ -26,15 +41,7 @@ export function serve(store: Store, options: { port: number; host: string }) {
           // Another site cannot send this type without a CORS permission.
           if (request.headers.get("Content-Type") !== "application/json")
             return problem(415, "Send JSON.");
-          // Traefik sets X-Real-Ip.
-          const address =
-            request.headers.get("X-Real-Ip") ??
-            server.requestIP(request)?.address ??
-            "";
-          const count = (saves.get(address) ?? 0) + 1;
-          if (count > PER_ADDRESS)
-            return problem(429, "Too many links. Try again in 10 minutes.");
-          saves.set(address, count);
+          if (!allowed(request, server)) return busy();
           try {
             return Response.json({ id: store.save(await request.json()) });
           } catch (error) {
@@ -48,6 +55,23 @@ export function serve(store: Store, options: { port: number; host: string }) {
           return shared
             ? Response.json(shared)
             : problem(404, "This link does not exist.");
+        },
+      },
+      "/api/playlist": {
+        async GET(request, server) {
+          const url = new URL(request.url).searchParams.get("url");
+          const ref = playlistRef(url ?? "");
+          if (!ref) return problem(400, "This is not a playlist link.");
+          if (!allowed(request, server)) return busy();
+          try {
+            return Response.json(await readPublic(ref));
+          } catch (error) {
+            console.error(`${ref.source}: ${(error as Error).message}`);
+            return problem(
+              404,
+              `Cannot read this ${ref.label} playlist. It is private or does not exist.`,
+            );
+          }
         },
       },
     },
