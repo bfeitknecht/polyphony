@@ -8,8 +8,14 @@ import { tidal } from "./services/tidal";
 import { youtube } from "./services/youtube";
 import { decode, encode, playlistRef, readPlaylistKey } from "./share";
 import { songSource } from "./song";
-import { readSongKey, resolveSong, songKey } from "./catalog";
-import type { Service, Shared } from "./types";
+import {
+  destinations,
+  readSongKey,
+  resolveSong,
+  searches,
+  songKey,
+} from "./catalog";
+import type { Service, Shared, Track } from "./types";
 
 // Only the services with a client ID in config.ts.
 const services = [spotify, tidal, youtube].filter(
@@ -20,16 +26,6 @@ const labels = {
   low: "low confidence",
   missing: "not found",
 };
-// Search pages need no sign-in, so each visitor can open each track, also on services without an API module.
-const searches = [
-  ["Spotify", "https://open.spotify.com/search/"],
-  ["TIDAL", "https://tidal.com/search?q="],
-  ["YouTube Music", "https://music.youtube.com/search?q="],
-  ["Apple Music", "https://music.apple.com/search?term="],
-  ["Deezer", "https://www.deezer.com/search/"],
-  ["Amazon Music", "https://music.amazon.com/search/"],
-  ["SoundCloud", "https://soundcloud.com/search/sounds?q="],
-] as const;
 
 let current: Shared | null = null;
 
@@ -136,21 +132,43 @@ function setupSong(): void {
   };
 }
 
-async function showSong(source: string, known?: Shared) {
+async function showSong(source: string, known?: Track) {
   const hash = location.hash;
   say("Finding matches…");
-  const song = await resolveSong(source, known?.tracks[0]);
+  const song = await resolveSong(source, known);
   if (location.hash !== hash) return;
   say("");
-  $("song-name").textContent = song.title;
+  const key = songKey(song.source);
+  const missing = $<HTMLFormElement>("missing");
+  missing.hidden = !!song.title;
+  missing.reset();
+  missing.onsubmit = (event) => {
+    event.preventDefault();
+    const data = new FormData(missing);
+    const title = String(data.get("title")).trim();
+    const artist = String(data.get("artist")).trim();
+    location.hash = `${key}?${new URLSearchParams({ title, artist })}`;
+  };
+  $("song-name").textContent = song.title || "Song";
   $("artist").textContent = [song.artist, song.year]
     .filter(Boolean)
     .join(" · ");
   $("listen").replaceChildren(
-    ...Array.from(song.links, ([name, href]) => anchor(name, href)),
+    ...destinations(song.links, song).map(({ name, href, search }) => {
+      const a = anchor(name, href);
+      a.title = search ? `Search ${name} for ${song.title}` : `Open in ${name}`;
+      a.setAttribute("aria-label", a.title);
+      if (search) a.className = "search";
+      return a;
+    }),
   );
   $("song").hidden = false;
-  displayShare("song-share", songKey(song.source));
+  displayShare(
+    "song-share",
+    known
+      ? `${key}?${new URLSearchParams({ title: known.title, artist: known.artist })}`
+      : key,
+  );
 }
 
 function showRemote(key: string) {
@@ -172,7 +190,7 @@ function showRemote(key: string) {
 
 /** Show a playlist or song. Keep the fragment across reloads and sign-in. */
 async function show(p: Shared, keep = false): Promise<void> {
-  if (p.song && p.source) return showSong(p.source, p);
+  if (p.song && p.source) return showSong(p.source, p.tracks[0]);
   if (keep) {
     const fragment = playlistRef(p.source ?? "")?.key ?? (await encode(p));
     history.replaceState(
@@ -304,7 +322,13 @@ async function openFragment(): Promise<void> {
     const key = location.hash.slice(1);
     if (key.startsWith("p/")) showRemote(key);
     else if (key.startsWith("v1.")) await show(await decode(key));
-    else await showSong(readSongKey(key));
+    else {
+      const [id, query] = key.split("?", 2);
+      const fields = new URLSearchParams(query);
+      const title = fields.get("title")?.trim().slice(0, 150);
+      const artist = fields.get("artist")?.trim().slice(0, 150) ?? "";
+      await showSong(readSongKey(id!), title ? { title, artist } : undefined);
+    }
   } catch (error) {
     $("composer").hidden = false;
     say((error as Error).message);

@@ -6,6 +6,9 @@
 - `#s/<id>`, `#a/<id>`, `#t/<id>`, `#d/<id>` and `#z/<id>` use Spotify, Apple Music (US),
   TIDAL, Deezer and Amazon Music track IDs.
 - `#url/<encoded URL>` preserves other public HTTPS links. Share only public URLs.
+- `#c/`, `#r/`, `#b/`, `#u/` and `#x/` identify SoundCloud, Pandora, Bandcamp, Audiomack
+  and Yandex Music tracks. Song keys can end in `?title=<title>&artist=<artist>` for details
+  entered by the sender. Both fields use URL form encoding.
 - `#p/<service>/<id>` opens a Spotify, TIDAL or YouTube playlist. The service controls access.
   Changes to the original playlist also change what the recipient sees.
 

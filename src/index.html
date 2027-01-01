@@ -16,8 +16,26 @@
     <section id="song" hidden>
       <h2 id="song-name"></h2>
       <p id="artist" class="muted"></p>
-      <p class="muted">Open in</p>
-      <div id="listen" class="row"></div>
+      <form id="missing" hidden>
+        <div class="row">
+          <input
+            name="title"
+            aria-label="Song title"
+            placeholder="Song title"
+            required
+            maxlength="150"
+            pattern=".*\S.*"
+          />
+          <input
+            name="artist"
+            aria-label="Artist"
+            placeholder="Artist"
+            maxlength="150"
+          />
+          <button>Find matches</button>
+        </div>
+      </form>
+      <nav id="listen" aria-label="Open in a music service"></nav>
       <div id="song-share"></div>
     </section>
     <section id="composer">

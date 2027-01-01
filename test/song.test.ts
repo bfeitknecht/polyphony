@@ -1,7 +1,36 @@
 import { expect, test } from "bun:test";
 import { decode, encode } from "../src/share";
 import { songSource } from "../src/song";
-import { directLinks, readSongKey, songKey, releaseYear } from "../src/catalog";
+import {
+  destinations,
+  directLinks,
+  readSongKey,
+  songKey,
+  releaseYear,
+} from "../src/catalog";
+
+test("keep direct matches first and search each remaining catalog once", () => {
+  const source = "https://soundcloud.com/forss/flickermood";
+  const links = directLinks(source, [
+    {
+      p: { value: "http://www.wikidata.org/prop/direct/P4578" },
+      id: { value: "123" },
+    },
+  ]);
+  const items = destinations(links, { artist: "A & B", title: "Song #2" });
+  expect(items.slice(0, 2)).toEqual([
+    { name: "SoundCloud", href: source, search: false },
+    { name: "TIDAL", href: "https://tidal.com/track/123", search: false },
+  ]);
+  expect(new Set(items.map((i) => i.name)).size).toBe(12);
+  expect(items).toHaveLength(12);
+  expect(
+    items
+      .slice(2)
+      .every((i) => i.search && i.href.endsWith("A%20%26%20B%20Song%20%232")),
+  ).toBe(true);
+  expect(destinations(links, { artist: "", title: "" })).toHaveLength(2);
+});
 
 test("show the earliest known release year and omit missing dates", () => {
   expect(releaseYear(["2021-01-01", undefined, "1987-08-01T00:00:00Z"])).toBe(
@@ -18,6 +47,11 @@ test("share provider IDs and reject malformed keys", () => {
     "t/123",
     "d/123",
     "z/B0DZTSF3YS",
+    "c/forss/flickermood",
+    "u/artist/song/track",
+    "b/1234567890",
+    "x/123456789",
+    "r/TR7jd43bvKqjZvc",
   ]) {
     expect(songKey(readSongKey(key))).toBe(key);
   }

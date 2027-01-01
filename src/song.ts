@@ -55,12 +55,24 @@ export function songSource(input: string) {
       api: `https://itunes.apple.com/lookup?id=${id}&country=${country}`,
     };
   }
-  if (hostname === "soundcloud.com" && /^\/[^/]+\/[^/]+\/?$/.test(pathname)) {
-    const source = url.origin + pathname;
+  if (
+    ["soundcloud.com", "www.soundcloud.com", "m.soundcloud.com"].includes(
+      hostname,
+    ) &&
+    /^\/[^/]+\/[^/]+\/?$/.test(pathname)
+  ) {
+    const source = "https://soundcloud.com" + pathname.replace(/\/$/, "");
     return {
       source,
       api: `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(source)}`,
     };
+  }
+  if (hostname === "music.amazon.com" || hostname === "www.amazon.com") {
+    const id =
+      searchParams.get("trackAsin") ??
+      /\/tracks\/([A-Z0-9]{10})\/?$/.exec(pathname)?.[1];
+    if (id && /^[A-Z0-9]{10}$/.test(id))
+      return { source: `https://music.amazon.com/tracks/${id}` };
   }
   if (["tidal.com", "www.tidal.com", "listen.tidal.com"].includes(hostname)) {
     const id = /\/track\/(\d+)\/?$/.exec(pathname)?.[1];

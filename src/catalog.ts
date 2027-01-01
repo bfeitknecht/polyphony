@@ -21,6 +21,23 @@ const catalogs = [
   ["a", "Apple Music", "P10110", "https://music.apple.com/us/song/", /^\d+$/],
   ["t", "TIDAL", "P4578", "https://tidal.com/track/", /^\d+$/],
   ["d", "Deezer", "P2724", "https://www.deezer.com/track/", /^\d+$/],
+  ["c", "SoundCloud", "P3040", "https://soundcloud.com/", /^[\w-]+\/[\w-]+$/],
+  ["r", "Pandora", "P10136", "https://www.pandora.com/track/", /^TR[\w-]+$/],
+  [
+    "b",
+    "Bandcamp",
+    "P12341",
+    "https://bandcamp.com/EmbeddedPlayer/track=",
+    /^\d+$/,
+  ],
+  [
+    "u",
+    "Audiomack",
+    "P13532",
+    "https://audiomack.com/",
+    /^[\w-]+\/song\/[\w-]+$/,
+  ],
+  ["x", "Yandex Music", "P13289", "https://music.yandex.ru/track/", /^\d+$/],
   [
     "z",
     "Amazon Music",
@@ -29,6 +46,36 @@ const catalogs = [
     /^[A-Z0-9]{10}$/,
   ],
 ] as const;
+
+export const searches = [
+  ["Spotify", "https://open.spotify.com/search/"],
+  ["Apple Music", "https://music.apple.com/search?term="],
+  ["YouTube", "https://music.youtube.com/search?q="],
+  ["TIDAL", "https://tidal.com/search?q="],
+  ["SoundCloud", "https://soundcloud.com/search/sounds?q="],
+  ["Deezer", "https://www.deezer.com/search/"],
+  ["Amazon Music", "https://music.amazon.com/search/"],
+  ["Bandcamp", "https://bandcamp.com/search?item_type=t&q="],
+  ["Qobuz", "https://www.qobuz.com/us-en/search?q="],
+  ["Pandora", "https://www.pandora.com/search/"],
+  ["Audiomack", "https://audiomack.com/search?q="],
+  ["Yandex Music", "https://music.yandex.ru/search?text="],
+] as const;
+
+export function destinations(links: Map<string, string>, track: Track) {
+  const items = Array.from(links, ([name, href]) => ({
+    name,
+    href,
+    search: false,
+  }));
+  if (track.title) {
+    const query = encodeURIComponent(`${track.artist} ${track.title}`.trim());
+    for (const [name, prefix] of searches)
+      if (!links.has(name))
+        items.push({ name, href: prefix + query, search: true });
+  }
+  return items;
+}
 
 function identify(source: string) {
   for (const [code, label, property, prefix, valid] of catalogs) {
@@ -72,7 +119,7 @@ export function releaseYear(dates: unknown[]) {
 async function recordings(pattern: string): Promise<Row[]> {
   const query = `SELECT DISTINCT ?p ?id ?title ?artist ?date WHERE {
     ${pattern}
-    VALUES ?p { wdt:P2207 wdt:P1651 wdt:P10110 wdt:P4578 wdt:P2724 wdt:P13398 }
+    VALUES ?p { ${[...new Set(catalogs.map(([, , property]) => `wdt:${property}`))].join(" ")} }
     ?song ?p ?id.
     OPTIONAL { ?song (wdt:P577|wdt:P2550/wdt:P577) ?date }
     OPTIONAL { ?song rdfs:label ?title FILTER(lang(?title) IN ("en","mul")) }
@@ -93,11 +140,11 @@ export function directLinks(source: string, rows: Row[]) {
   const host = new URL(source).hostname;
   const label =
     identify(source)?.label ??
-    (host === "soundcloud.com"
-      ? "SoundCloud"
-      : host === "music.apple.com"
-        ? "Apple Music"
-        : host);
+    searches.find(([, prefix]) => {
+      const domain = new URL(prefix).hostname.replace(/^www\./, "");
+      return host === domain || host.endsWith(`.${domain}`);
+    })?.[0] ??
+    host;
   const links = new Map([[label, source]]);
   for (const row of rows) {
     for (const [, name, property, prefix, valid] of catalogs) {
@@ -155,11 +202,12 @@ export async function resolveSong(
     );
   }
   const links = directLinks(source, rows);
-  const title = metadata?.title || rows[0]?.title?.value || "Song";
+  const title = metadata?.title || rows[0]?.title?.value || "";
   const artist = metadata?.artist || rows[0]?.artist?.value || "";
   const dates = rows.map((row) => row.date?.value);
   dates.push(metadata?.releaseDate);
   if (
+    title &&
     artist &&
     !links.has("Apple Music") &&
     new URL(source).hostname !== "music.apple.com"
