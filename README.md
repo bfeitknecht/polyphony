@@ -39,15 +39,17 @@ just release --patch   # tag the next version (or --minor, --major), CI publishe
 
 ## Deploy
 
-The site is a Knative service in `whimsy`. The links are on the volume `polyphony-files`. There is no backup.
+The site is a Knative service in `whimsy`. The links are in the folder `polyphony` of the shared volume
+`whimsy-data`. There is no backup.
 Without the volume the server does not start.
 
 ```nu
-# once
-r#'{"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"name":"polyphony-files","namespace":"whimsy"},
-"spec":{"accessModes":["ReadWriteOnce"],"storageClassName":"local-path-nvme1","resources":{"requests":{"storage":"2Gi"}}}}'# | kubectl create -f -
+# once for all of whimsy
+r#'{"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"name":"whimsy-data","namespace":"whimsy"},
+"spec":{"accessModes":["ReadWriteOnce"],"storageClassName":"local-path-nvme1","resources":{"requests":{"storage":"10Gi"}}}}'# | kubectl create -f -
+# the first deployment (kn service create takes the same options)
 (kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag>
-  --mount /data=pvc:polyphony-files --node-selector kubernetes.io/hostname=rbpi --scale-max 1
+  --mount /data=pvc:whimsy-data/polyphony --node-selector kubernetes.io/hostname=rbpi --scale-max 1
   --request cpu=10m,memory=64Mi --limit memory=256Mi)
 # a new version
 kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag>
