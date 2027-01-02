@@ -134,8 +134,7 @@ footer a:focus-visible {
 }
 #artist,
 #source,
-#cost,
-#import-note {
+#contents .muted {
   font-size: var(--sub);
 }
 section {
@@ -151,12 +150,60 @@ a {
   color: var(--muted);
 }
 #source,
-#cost,
-#import-note {
+#contents .muted {
   margin: 4px 0 0;
 }
-#import-note {
-  margin-bottom: 12px;
+#contents .row {
+  display: grid;
+  grid-template-columns: 10ch minmax(0, 1fr) 10ch;
+  margin: 0 0 6px;
+}
+#contents :is(select, button) {
+  min-width: 0;
+  min-height: 36px;
+  padding-inline: 6px;
+}
+#conversion:not([hidden]) + #import {
+  margin-top: 18px;
+}
+@media (max-width: 23rem) {
+  #contents .row {
+    grid-template-columns: minmax(0, 1fr) 10ch;
+  }
+  #contents label {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64rem) {
+  body:has(#playlist:not([hidden])) {
+    display: grid;
+    max-width: 78rem;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto;
+    column-gap: clamp(32px, 5vw, 80px);
+    align-content: start;
+    align-items: start;
+  }
+  header,
+  #message,
+  #composer,
+  footer {
+    grid-column: 1 / -1;
+  }
+  #composer:not([hidden]):has(#libraries select) {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  #libraries select:first-child {
+    margin-top: 0;
+  }
+  #details {
+    position: sticky;
+    top: 16px;
+  }
+  #notice {
+    z-index: 1;
+  }
 }
 
 button,

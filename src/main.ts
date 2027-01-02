@@ -175,7 +175,14 @@ function layout(): void {
 function begin(): number {
   current = null;
   say("");
-  for (const id of ["song", "remote", "playlist", "contents", "share-out"])
+  for (const id of [
+    "song",
+    "remote",
+    "playlist",
+    "contents",
+    "share-out",
+    "track-list",
+  ])
     $(id).hidden = true;
   layout();
   return ++view;
@@ -342,8 +349,8 @@ async function show(p: Shared, id?: string): Promise<void> {
     $("import-label").textContent = origin ? "Open in" : "Import to";
     $("import-button").textContent = origin ? "Open" : "Import";
     $("import-note").textContent = origin
-      ? "The original playlist is here."
-      : `Soundiiz opens and adds ${p.tracks.length > MAX ? `the first ${MAX} tracks` : "the tracks"} to your own account. It is free.`;
+      ? `Open the original playlist on ${ref.label} without making a copy.`
+      : `Sign in on Soundiiz in a new tab. It creates the playlist for free${p.tracks.length > MAX ? ` with the first ${MAX} tracks` : ""}.`;
   };
   service.onchange(new Event("change"));
   form.onsubmit = (event) => {
@@ -360,7 +367,7 @@ async function show(p: Shared, id?: string): Promise<void> {
   if (to && targets.some((s) => s.id === to)) select.value = to;
   $("conversion").hidden = !targets.length;
   showCost();
-  $("playlist").hidden = $("contents").hidden = false;
+  $("playlist").hidden = $("contents").hidden = $("track-list").hidden = false;
   layout();
   await share(p, id);
 }

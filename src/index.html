@@ -64,62 +64,68 @@
       <div id="remote-actions" class="row"></div>
     </section>
 
-    <section id="playlist" hidden>
-      <h2 id="name"></h2>
-      <p id="source" class="muted"></p>
-    </section>
+    <div id="details">
+      <section id="playlist" hidden>
+        <h2 id="name"></h2>
+        <p id="source" class="muted"></p>
+      </section>
 
-    <div id="share-out" hidden>
-      <div class="row">
-        <input id="share-link" readonly aria-label="Share link" />
-        <button id="copy-link" aria-label="Copy link" title="Copy link">
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <rect x="7" y="7" width="11" height="11" rx="2" />
-            <path d="M13 4V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1" />
-          </svg>
-        </button>
-      </div>
-      <a id="qr" download="polyphony.svg" title="Save QR code"
-        ><img alt="Download QR code"
-      /></a>
-    </div>
-
-    <section id="contents" hidden>
-      <div id="conversion">
+      <div id="share-out" hidden>
         <div class="row">
-          <label
-            >Convert to
-            <select id="destination"></select
-          ></label>
-          <button id="convert">Convert</button>
+          <input id="share-link" readonly aria-label="Share link" />
+          <button id="copy-link" aria-label="Copy link" title="Copy link">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <rect x="7" y="7" width="11" height="11" rx="2" />
+              <path
+                d="M13 4V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"
+              />
+            </svg>
+          </button>
         </div>
-        <p id="cost" class="muted"></p>
+        <a id="qr" download="polyphony.svg" title="Save QR code"
+          ><img alt="Download QR code"
+        /></a>
       </div>
-      <form id="import" target="_blank">
-        <div class="row">
-          <label
-            ><span id="import-label">Import to</span>
-            <select name="to">
+
+      <section id="contents" hidden>
+        <div id="conversion">
+          <div class="row">
+            <label for="destination">Convert to</label>
+            <select id="destination"></select>
+            <button id="convert">Convert</button>
+          </div>
+          <p class="muted">
+            Sign in here. polyphony shows each match and creates a new playlist.
+          </p>
+          <p id="cost" class="muted"></p>
+        </div>
+        <form id="import" target="_blank">
+          <div class="row">
+            <label id="import-label" for="import-service">Import to</label>
+            <select id="import-service" name="to">
               <option value="apple">Apple Music</option>
               <option value="spotify">Spotify</option>
               <option value="youtube">YouTube Music</option>
               <option value="tidal">TIDAL</option>
               <option value="soundcloud">SoundCloud</option>
-            </select></label
-          >
-          <button id="import-button">Import</button>
-        </div>
-        <p id="import-note" class="muted"></p>
-      </form>
-      <p id="progress" role="status"></p>
+            </select>
+            <button id="import-button">Import</button>
+          </div>
+          <p id="import-note" class="muted"></p>
+        </form>
+        <p id="progress" role="status"></p>
+      </section>
+    </div>
+    <section id="track-list" hidden>
+      <h2>Tracks</h2>
       <ol id="tracks" class="tracks"></ol>
       <div class="row">
         <button id="copy-md">Copy Markdown</button>
