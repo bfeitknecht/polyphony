@@ -132,7 +132,11 @@ export const tidal: Service = {
     const playlist = await post("/playlists", {
       data: {
         type: "playlists",
-        attributes: { name, description: "Made with polyphony" },
+        attributes: {
+          name,
+          description: "Made with polyphony",
+          accessType: "UNLISTED",
+        },
       },
     });
     const id = playlist.data.id;

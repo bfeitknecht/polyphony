@@ -7,6 +7,7 @@ import { spotify } from "./services/spotify";
 import { tidal } from "./services/tidal";
 import { youtube } from "./services/youtube";
 import { clean, decode, playlistRef } from "./share";
+import { MAX } from "./soundiiz";
 import { songSource } from "./song";
 import { destinations, identify, resolveSong } from "./catalog";
 import type { Service, Shared, Track } from "./types";
@@ -329,6 +330,13 @@ async function show(p: Shared, id?: string): Promise<void> {
   });
   $("tracks").replaceChildren(...rows);
   $("progress").textContent = "";
+  // Soundiiz adds the tracks to the account of the visitor. Not for the service that has the playlist.
+  const form = $<HTMLFormElement>("import");
+  const options = [...form.querySelectorAll("option")];
+  for (const o of options) o.hidden = o.disabled = o.value === ref?.service;
+  form.querySelector("select")!.value = options.find((o) => !o.disabled)!.value;
+  $("import-note").textContent =
+    `Soundiiz opens and adds ${p.tracks.length > MAX ? `the first ${MAX} tracks` : "the tracks"} to your own account. It is free.`;
   // A conversion to the same service only makes a copy.
   const targets = services.filter((s) => s.id !== ref?.service);
   const select = $<HTMLSelectElement>("destination");
@@ -353,6 +361,10 @@ async function convert(): Promise<void> {
   const playlist = current;
   const s = destination();
   if (!playlist || !s) return;
+  if (s.max && playlist.tracks.length > s.max)
+    throw new Error(
+      `polyphony can convert ${s.max} tracks to ${s.label}. Use "Import to" for this playlist.`,
+    );
   if (!s.signedIn()) {
     // Spotify and TIDAL come back to this URL after the sign-in: keep the destination in it.
     const url = new URL(location.href);
@@ -419,6 +431,7 @@ async function share(p: Shared, id?: string): Promise<void> {
   const qr = $<HTMLAnchorElement>("qr");
   qr.href = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   qr.querySelector("img")!.src = qr.href;
+  $<HTMLFormElement>("import").action = `/api/links/${id}/import`;
   $("share-out").hidden = false;
 }
 

@@ -1,7 +1,8 @@
-// Serves the page, stores the share links and reads public playlists. Sign-in, matching and conversion run in the browser.
+// Serves the page, stores the share links, reads public playlists and hands playlists to Soundiiz. Sign-in, matching and conversion run in the browser.
 import index from "./index.html";
 import { readPublic } from "./public";
 import { playlistRef } from "./share";
+import { importPage, payload } from "./soundiiz";
 import { Store } from "./store";
 
 const WINDOW = 10 * 60_000;
@@ -55,6 +56,32 @@ export function serve(store: Store, options: { port: number; host: string }) {
           return shared
             ? Response.json(shared)
             : problem(404, "This link does not exist.");
+        },
+      },
+      // A plain link: the browser goes on to the page of Soundiiz.
+      "/api/links/:id/import": {
+        async GET(request, server) {
+          const shared = store.read(request.params.id);
+          if (!shared) return problem(404, "This link does not exist.");
+          const to = new URL(request.url).searchParams.get("to");
+          const body = payload(shared, to ?? "");
+          if (!body) return problem(400, "Unknown service.");
+          if (!allowed(request, server)) return busy();
+          try {
+            return new Response(null, {
+              status: 303,
+              headers: {
+                Location: await importPage(body),
+                "Cache-Control": "no-store",
+              },
+            });
+          } catch (error) {
+            console.error((error as Error).message);
+            return problem(
+              502,
+              "Soundiiz does not answer. Try again in a minute.",
+            );
+          }
         },
       },
       "/api/playlist": {

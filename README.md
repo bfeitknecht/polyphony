@@ -15,7 +15,10 @@ matching and conversion run in the browser. One Bun process serves the page and 
 - Convert a playlist to another service. polyphony matches each track by ISRC first (Spotify and
   TIDAL), then by normalized title and artist with a simple score. Each track shows "matched", "low
   confidence" or "not found". polyphony adds the matched and low-confidence tracks to a new private
-  playlist.
+  playlist (on TIDAL: unlisted).
+- Import a playlist into your own account with [Soundiiz](https://soundiiz.com): Apple Music, Spotify, YouTube Music,
+  TIDAL or SoundCloud. It is free and takes 200 tracks. Soundiiz gets the name and the tracks only when you select
+  **Import**, and asks for the access to your account. polyphony does not see it.
 - Paste the link of a public playlist from Spotify, Apple Music, YouTube or TIDAL. No sign-in is necessary. The server
   reads the page that the service shows to everybody. Spotify and YouTube show the first 100 tracks there. These pages
   are not an official API and can change (`src/public.ts`). A private playlist needs the sign-in.
@@ -23,10 +26,9 @@ matching and conversion run in the browser. One Bun process serves the page and 
   the tracks without a sign-in. Each track has a direct link to its own service and search links for the others:
   Spotify, Apple Music, YouTube Music, TIDAL, SoundCloud and Bandcamp.
 - Export a playlist as Markdown (copy it or download a `.md` file) or as CSV with the columns `title`,
-  `artist`, `album` and `isrc`. Import tools such as TuneMyMusic or Soundiiz read the CSV file. Use
-  them for services that polyphony cannot write to, for example Apple Music.
+  `artist`, `album` and `isrc`. Import tools such as TuneMyMusic or Soundiiz read the CSV file.
 
-Apple Music supports public lookup only. Playlist conversion needs a paid Apple Developer account.
+A direct conversion to Apple Music needs a paid Apple Developer account. Use the import.
 
 ## Develop
 
@@ -44,12 +46,8 @@ The site is a Knative service in `whimsy`. The links are in the folder `polyphon
 Without the volume the server does not start.
 
 ```nu
-# once for all of whimsy
-r#'{"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"name":"whimsy-data","namespace":"whimsy"},
-"spec":{"accessModes":["ReadWriteOnce"],"storageClassName":"local-path-nvme1","resources":{"requests":{"storage":"10Gi"}}}}'# | kubectl create -f -
-# the first deployment (kn service create takes the same options)
-(kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag>
-  --mount /data=pvc:whimsy-data/polyphony --node-selector kubernetes.io/hostname=rbpi --scale-max 1
+# once: the label gives the site its folder at /data
+(kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag> --label data=true
   --request cpu=10m,memory=64Mi --limit memory=256Mi)
 # a new version
 kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag>

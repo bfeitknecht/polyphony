@@ -134,7 +134,8 @@ footer a:focus-visible {
 }
 #artist,
 #source,
-#cost {
+#cost,
+#import-note {
   font-size: var(--sub);
 }
 section {
@@ -150,8 +151,12 @@ a {
   color: var(--muted);
 }
 #source,
-#cost {
+#cost,
+#import-note {
   margin: 4px 0 0;
+}
+#import-note {
+  margin-bottom: 12px;
 }
 
 button,

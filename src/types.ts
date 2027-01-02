@@ -33,6 +33,8 @@ export type Service = {
   find(track: Track): Promise<Found[]>;
   /** Make a private playlist with the tracks. Returns its URL. */
   create(name: string, ids: string[]): Promise<string>;
+  /** The most tracks of one conversion. */
+  max?: number;
   /** A note on the API quota a conversion of `n` tracks uses. */
   cost?(n: number): string;
 };

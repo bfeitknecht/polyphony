@@ -27,6 +27,7 @@ Use these URLs. Spotify does not accept `localhost`: use `127.0.0.1`.
 2. Add the two redirect URIs above.
 3. Give the app the scopes `user.read`, `playlists.read`, `playlists.write` and `search.read`.
 4. Copy the client ID to `tidal` in `src/config.ts`.
+5. The app starts in development with limits. TIDAL approves an app for production on request.
 
 The TIDAL API (`openapi.tidal.com/v2`) and its token endpoint allow browser requests (CORS) from
 other origins, so TIDAL works without a server.
@@ -36,13 +37,16 @@ other origins, so TIDAL works without a server.
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable the
    "YouTube Data API v3".
 2. Set up the OAuth consent screen (External) with the scope `https://www.googleapis.com/auth/youtube`.
-   While the app is in "Testing", only the test users that you add can sign in.
+   While the app is in "Testing", only the test users that you add can sign in. Select "Publish app" to let
+   everybody sign in. Google then shows a warning ("unverified app") and allows 100 users in total. More users
+   need the verification of Google.
 3. Create an OAuth client ID of the type "Web application". Add the two JavaScript origins above.
    The token client uses a pop-up, so it needs no redirect URI.
 4. Copy the client ID to `google` in `src/config.ts`.
 
 polyphony needs no YouTube API key: all requests use the token of the signed-in user.
 
-The YouTube API has a default quota of 10,000 units per day. A search costs 100 units and an insert
-50, so one conversion of n tracks costs up to 100n + 50(n + 1) units: about 65 tracks per day. The
-page shows the cost before you convert and stops with a clear message when the quota is used up.
+The YouTube API has two default quotas per day for all visitors together: 100 searches, and 10,000 units for
+the rest. An insert costs 50 units. One conversion needs one search for each track, so polyphony converts 100
+tracks per day at most. The page shows the cost before you convert and stops with a clear message when the quota
+is used up. "Import to" (Soundiiz) has no such limit.

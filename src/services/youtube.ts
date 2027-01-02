@@ -4,8 +4,8 @@ import { load, save } from "../oauth";
 import { plainTitle } from "../song";
 import type { Found, Service, Track } from "../types";
 
-// YouTube Data API v3. Quota cost: 1 unit for a read, 100 for a search, 50 for an insert.
-// The default daily quota is 10,000 units.
+// YouTube Data API v3. All visitors share the daily quota: 100 searches, and 10,000 units for the rest.
+// A read costs 1 unit, an insert 50.
 const API = "https://www.googleapis.com/youtube/v3";
 declare const google: any;
 
@@ -32,9 +32,12 @@ async function get(path: string, init?: RequestInit): Promise<any> {
   try {
     return await call(API + path, token.access, init);
   } catch (error) {
-    const reason =
-      error instanceof HttpError && error.body?.error?.errors?.[0]?.reason;
-    if (reason === "quotaExceeded")
+    const body = error instanceof HttpError && error.body?.error;
+    // The search limit answers "Quota exceeded for ... 'Search Queries per day'" with another reason.
+    if (
+      body?.errors?.[0]?.reason === "quotaExceeded" ||
+      /per day/.test(body?.message)
+    )
       throw new Error(
         "The YouTube API quota is used up. It resets at midnight Pacific time.",
       );
@@ -159,8 +162,7 @@ export const youtube: Service = {
     return `https://music.youtube.com/playlist?list=${playlist.id}`;
   },
 
-  cost(n) {
-    const units = 100 * n + 50 * (n + 1);
-    return `YouTube: this uses up to ${units.toLocaleString("en")} of the 10,000 daily quota units (100 per search, 50 per insert).`;
-  },
+  max: 100,
+  cost: (n) =>
+    `YouTube allows 100 searches a day for all visitors together. This uses ${n}.`,
 };
