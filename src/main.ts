@@ -330,13 +330,24 @@ async function show(p: Shared, id?: string): Promise<void> {
   });
   $("tracks").replaceChildren(...rows);
   $("progress").textContent = "";
-  // Soundiiz adds the tracks to the account of the visitor. Not for the service that has the playlist.
+  // Soundiiz adds the tracks to the account of the visitor. The service that has the playlist opens it.
   const form = $<HTMLFormElement>("import");
-  const options = [...form.querySelectorAll("option")];
-  for (const o of options) o.hidden = o.disabled = o.value === ref?.service;
-  form.querySelector("select")!.value = options.find((o) => !o.disabled)!.value;
-  $("import-note").textContent =
-    `Soundiiz opens and adds ${p.tracks.length > MAX ? `the first ${MAX} tracks` : "the tracks"} to your own account. It is free.`;
+  const service = form.querySelector("select")!;
+  service.value = ref?.service === "apple" ? "spotify" : "apple";
+  service.onchange = () => {
+    const origin = service.value === ref?.service;
+    $("import-label").textContent = origin ? "Open in" : "Import to";
+    $("import-button").textContent = origin ? "Open" : "Import";
+    $("import-note").textContent = origin
+      ? "The original playlist is here."
+      : `Soundiiz opens and adds ${p.tracks.length > MAX ? `the first ${MAX} tracks` : "the tracks"} to your own account. It is free.`;
+  };
+  service.onchange(new Event("change"));
+  form.onsubmit = (event) => {
+    if (service.value !== ref?.service) return;
+    event.preventDefault();
+    window.open(ref.source, "_blank", "noopener");
+  };
   // A conversion to the same service only makes a copy.
   const targets = services.filter((s) => s.id !== ref?.service);
   const select = $<HTMLSelectElement>("destination");

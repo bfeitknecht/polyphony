@@ -5,7 +5,8 @@ The page hides a service with an empty client ID.
 There are no secrets: Spotify and TIDAL use the Authorization Code flow with PKCE for a public client,
 YouTube uses the Google Identity Services token client. Tokens stay in the `localStorage` of the browser.
 
-Use these URLs. Spotify does not accept `localhost`: use `127.0.0.1`.
+Use these URLs. Google and TIDAL need the exact port, so sign in on port 8080 during development. The live site
+has no port. Spotify does not accept `localhost`: use `127.0.0.1`.
 
 | Use        | Redirect URI (Spotify, TIDAL) | JavaScript origin (Google)  |
 | ---------- | ----------------------------- | --------------------------- |
