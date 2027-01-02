@@ -25,7 +25,7 @@ export type Service = {
   /** The logo: an SVG path for a 24 by 24 view box, from Simple Icons. */
   icon: string;
   signedIn(): boolean;
-  /** Spotify and TIDAL go to the sign-in page and come back with a redirect. */
+  /** Goes to the sign-in page, which comes back with a redirect. */
   signIn(): Promise<void>;
   signOut(): void;
   playlists(): Promise<{ id: string; name: string; count?: number }[]>;

@@ -377,7 +377,7 @@ async function convert(): Promise<void> {
       `polyphony can convert ${s.max} tracks to ${s.label}. Use "Import to" for this playlist.`,
     );
   if (!s.signedIn()) {
-    // Spotify and TIDAL come back to this URL after the sign-in: keep the destination in it.
+    // The sign-in comes back to this URL: keep the destination in it.
     const url = new URL(location.href);
     url.searchParams.set("to", s.id);
     history.replaceState(null, "", url);

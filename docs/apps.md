@@ -3,15 +3,15 @@
 Each service needs a developer app. The client IDs are public values. Put them in `src/config.ts`.
 The page hides a service with an empty client ID.
 There are no secrets: Spotify and TIDAL use the Authorization Code flow with PKCE for a public client,
-YouTube uses the Google Identity Services token client. Tokens stay in the `localStorage` of the browser.
+YouTube uses the token flow of Google with a redirect. Tokens stay in the `localStorage` of the browser.
 
 Use these URLs. Google and TIDAL need the exact port, so sign in on port 8080 during development. The live site
 has no port. Spotify does not accept `localhost`: use `127.0.0.1`.
 
-| Use        | Redirect URI (Spotify, TIDAL) | JavaScript origin (Google)  |
-| ---------- | ----------------------------- | --------------------------- |
-| Production | `https://polyphony.0xbf.ch/`  | `https://polyphony.0xbf.ch` |
-| Local dev  | `http://127.0.0.1:8080/`      | `http://127.0.0.1:8080`     |
+| Use        | Redirect URI                 |
+| ---------- | ---------------------------- |
+| Production | `https://polyphony.0xbf.ch/` |
+| Local dev  | `http://127.0.0.1:8080/`     |
 
 ## Spotify
 
@@ -41,8 +41,7 @@ other origins, so TIDAL works without a server.
    While the app is in "Testing", only the test users that you add can sign in. Select "Publish app" to let
    everybody sign in. Google then shows a warning ("unverified app") and allows 100 users in total. More users
    need the verification of Google.
-3. Create an OAuth client ID of the type "Web application". Add the two JavaScript origins above.
-   The token client uses a pop-up, so it needs no redirect URI.
+3. Create an OAuth client ID of the type "Web application". Add the two redirect URIs above.
 4. Copy the client ID to `google` in `src/config.ts`.
 
 polyphony needs no YouTube API key: all requests use the token of the signed-in user.

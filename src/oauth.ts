@@ -1,4 +1,4 @@
-// OAuth tokens in localStorage, and the Authorization Code flow with PKCE for a public client.
+// OAuth tokens in localStorage, and the two redirect flows: PKCE (Spotify, TIDAL) and the token flow (Google).
 
 export type Token = { access: string; refresh?: string; expires: number };
 export type Pkce = {
@@ -51,16 +51,43 @@ export async function authorize(p: Pkce): Promise<void> {
   location.assign(`${p.authUrl}?${query}`);
 }
 
+/** The same for Google: a web client without a secret gets the token directly, in the fragment. */
+export function authorizeToken(
+  p: Pick<Pkce, "name" | "authUrl" | "clientId" | "scope">,
+): void {
+  const state = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const pending = { state, name: p.name, back: location.href };
+  sessionStorage.setItem(key("pkce"), JSON.stringify(pending));
+  const query = new URLSearchParams({
+    response_type: "token",
+    client_id: p.clientId,
+    redirect_uri: redirectUri(),
+    scope: p.scope,
+    state,
+  });
+  location.assign(`${p.authUrl}?${query}`);
+}
+
 /** Finish a sign-in after the redirect back. Returns an error message, or null. */
 export async function finish(): Promise<string | null> {
-  const query = new URLSearchParams(location.search);
-  if (!query.has("code") && !query.has("error")) return null;
+  const query = new URLSearchParams(
+    /^#.*\bstate=/.test(location.hash)
+      ? location.hash.slice(1)
+      : location.search,
+  );
+  if (!["code", "error", "access_token"].some((k) => query.has(k))) return null;
   const pending = JSON.parse(sessionStorage.getItem(key("pkce")) ?? "null");
   sessionStorage.removeItem(key("pkce"));
   history.replaceState(null, "", pending?.back ?? "/");
   if (!pending || query.get("state") !== pending.state)
     return "Sign-in failed: the state does not match. Try again.";
   if (query.has("error")) return `Sign-in failed: ${query.get("error")}.`;
+  const access = query.get("access_token");
+  if (access) {
+    const expires = Date.now() + Number(query.get("expires_in") ?? 0) * 1000;
+    save(pending.name, { access, expires });
+    return null;
+  }
   try {
     const body = {
       grant_type: "authorization_code",

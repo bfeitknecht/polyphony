@@ -1,27 +1,12 @@
 import { config } from "../config";
 import { call, HttpError } from "../http";
-import { load, save } from "../oauth";
+import { authorizeToken, load, save } from "../oauth";
 import { plainTitle } from "../song";
 import type { Found, Service, Track } from "../types";
 
 // YouTube Data API v3. All visitors share the daily quota: 100 searches, and 10,000 units for the rest.
 // A read costs 1 unit, an insert 50.
 const API = "https://www.googleapis.com/youtube/v3";
-declare const google: any;
-
-let gis: Promise<void> | undefined;
-/** Load the Google Identity Services script only when the user signs in to YouTube. */
-function loadGis(): Promise<void> {
-  gis ??= new Promise((done, fail) => {
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.onload = () => done();
-    script.onerror = () =>
-      fail(new Error("Cannot load the Google sign-in script."));
-    document.head.append(script);
-  });
-  return gis;
-}
 
 async function get(path: string, init?: RequestInit): Promise<any> {
   const token = load("youtube");
@@ -82,26 +67,12 @@ export const youtube: Service = {
   signOut: () => save("youtube", null),
 
   async signIn() {
-    await loadGis();
-    await new Promise<void>((done, fail) =>
-      google.accounts.oauth2
-        .initTokenClient({
-          client_id: config.google,
-          scope: "https://www.googleapis.com/auth/youtube",
-          callback: (r: any) => {
-            if (r.error)
-              return fail(new Error(`YouTube sign-in failed: ${r.error}.`));
-            save("youtube", {
-              access: r.access_token,
-              expires: Date.now() + r.expires_in * 1000,
-            });
-            done();
-          },
-          error_callback: (e: any) =>
-            fail(new Error(`YouTube sign-in failed: ${e.message ?? e.type}.`)),
-        })
-        .requestAccessToken(),
-    );
+    authorizeToken({
+      name: "youtube",
+      authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+      clientId: config.google,
+      scope: "https://www.googleapis.com/auth/youtube",
+    });
   },
 
   async playlists() {
