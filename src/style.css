@@ -190,11 +190,12 @@ a {
   footer {
     grid-column: 1 / -1;
   }
-  #composer:not([hidden]):has(#libraries select) {
+  body:has(#playlist:not([hidden]))
+    #composer:not([hidden]):has(#libraries select) {
     display: grid;
     grid-template-columns: subgrid;
   }
-  #libraries select:first-child {
+  body:has(#playlist:not([hidden])) #libraries select:first-child {
     margin-top: 0;
   }
   #details {
