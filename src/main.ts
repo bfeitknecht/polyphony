@@ -121,40 +121,95 @@ function renderServices(): void {
 
 function library(s: Service): HTMLElement {
   const name = `${s.label} playlists`;
-  const select = el("select", "", { "aria-label": name }) as HTMLSelectElement;
-  const first = el("option", `${name}…`, { value: "" });
-  select.append(first);
-  select.disabled = true;
-  select.onchange = async () => {
-    if (!select.value) return;
-    select.disabled = true;
+  const picker = el("div");
+  const trigger = document.createElement("button");
+  trigger.textContent = `${name}…`;
+  trigger.disabled = true;
+  const menu = el("div", "", {
+    popover: "auto",
+    role: "group",
+    "aria-label": name,
+  });
+  trigger.popoverTargetElement = menu;
+  picker.append(trigger, menu);
+  function align() {
+    const rect = trigger.getBoundingClientRect();
+    const below = innerHeight - rect.bottom;
+    const above = below < 220 && rect.top > below;
+    menu.style.width = `${rect.width}px`;
+    menu.style.left = `${rect.left}px`;
+    menu.style.top = above ? "auto" : `${rect.bottom + 6}px`;
+    menu.style.bottom = above ? `${innerHeight - rect.top + 6}px` : "auto";
+    menu.style.maxHeight = `${Math.min(320, (above ? rect.top : below) - 16)}px`;
+  }
+  menu.onbeforetoggle = (event) => {
+    if (event.newState === "open") {
+      align();
+      window.addEventListener("scroll", align);
+      window.addEventListener("resize", align);
+    } else {
+      window.removeEventListener("scroll", align);
+      window.removeEventListener("resize", align);
+    }
+  };
+  picker.onkeydown = (e) => {
+    const items = Array.from(menu.querySelectorAll("button"));
+    const index = items.findIndex((item) => item === e.target);
+    let next: HTMLButtonElement | undefined;
+    if (e.key === "ArrowDown") next = items[index + 1] ?? items[0];
+    else if (e.key === "ArrowUp")
+      next = index > 0 ? items[index - 1] : items.at(-1);
+    else if (e.key === "Home") next = items[0];
+    else if (e.key === "End") next = items.at(-1);
+    else if (e.key.length === 1 && e.key !== " " && !e.metaKey && !e.ctrlKey)
+      next = items
+        .slice(index + 1)
+        .concat(items.slice(0, index + 1))
+        .find((item) =>
+          item.textContent.toLowerCase().startsWith(e.key.toLowerCase()),
+        );
+    if (!next) return;
+    e.preventDefault();
+    if (!menu.matches(":popover-open")) trigger.click();
+    next.focus();
+  };
+  async function choose(id: string, title: string, item: HTMLButtonElement) {
+    menu.hidePopover();
+    trigger.disabled = true;
     const turn = begin();
     say("Loading the playlist…");
     try {
-      const playlist = await s.read(select.value);
-      if (turn === view) await show(playlist);
+      const playlist = await s.read(id);
+      if (turn !== view) return;
+      menu.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      item.setAttribute("aria-current", "true");
+      trigger.textContent = title;
+      await show(playlist);
     } catch (error) {
       if (turn === view) fail(error);
     } finally {
-      select.disabled = false;
+      trigger.disabled = false;
+      if (document.activeElement === document.body)
+        trigger.focus({ preventScroll: true });
     }
-  };
+  }
   s.playlists()
     .then((lists) => {
-      select.append(
-        ...lists.map((p) =>
-          el(
-            "option",
-            p.count === undefined ? p.name : `${p.name} (${p.count})`,
-            { value: p.id },
-          ),
-        ),
-      );
-      if (!lists.length) first.textContent = `No ${name}`;
-      select.disabled = !lists.length;
+      for (const p of lists) {
+        const item = document.createElement("button");
+        item.append(el("span", p.name));
+        if (p.count !== undefined)
+          item.append(
+            el("span", String(p.count), { "aria-label": `${p.count} tracks` }),
+          );
+        item.onclick = () => choose(p.id, p.name, item);
+        menu.append(item);
+      }
+      if (!lists.length) trigger.textContent = `No ${name}`;
+      trigger.disabled = !lists.length;
     })
     .catch(fail);
-  return select;
+  return picker;
 }
 
 /** Show an error. The sign-in can be over, so draw the accounts again. */
@@ -468,8 +523,11 @@ async function download(
 /** Open what the address says. */
 async function open(): Promise<void> {
   const turn = begin();
-  for (const select of $("libraries").querySelectorAll("select"))
-    select.value = "";
+  for (const item of $("libraries").querySelectorAll("[aria-current]")) {
+    item.removeAttribute("aria-current");
+    const menu = item.parentElement!;
+    menu.previousElementSibling!.textContent = `${menu.getAttribute("aria-label")}…`;
+  }
   const id = location.pathname.slice(1);
   const link = new URLSearchParams(location.search).get("open");
   try {

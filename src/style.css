@@ -191,11 +191,11 @@ a {
     grid-column: 1 / -1;
   }
   body:has(#playlist:not([hidden]))
-    #composer:not([hidden]):has(#libraries select) {
+    #composer:not([hidden]):has(#libraries button) {
     display: grid;
     grid-template-columns: subgrid;
   }
-  body:has(#playlist:not([hidden])) #libraries select:first-child {
+  body:has(#playlist:not([hidden])) #libraries > div:first-child > button {
     margin-top: 0;
   }
   #details {
@@ -344,8 +344,11 @@ input {
   border-color: var(--border);
   border-radius: 7px;
 }
-#libraries select {
+#libraries > div > button {
   display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
   appearance: none;
   width: 100%;
   min-height: 48px;
@@ -359,7 +362,41 @@ input {
   border-radius: 7px;
   text-overflow: ellipsis;
 }
-#url:focus {
+#libraries [popover] {
+  position: fixed;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 4px 14px #0001;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#libraries [popover] button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#libraries [popover] span + span {
+  font-size: var(--sub);
+  opacity: 0.75;
+}
+#libraries [aria-current] {
+  font-weight: bold;
+}
+#libraries [aria-current]:not(:hover, :focus-visible) {
+  background: var(--border);
+}
+#url:focus,
+#libraries > div > button:is(:focus-visible, :has(+ :popover-open)) {
   outline: 1px solid var(--fg);
   outline-offset: -1px;
 }
