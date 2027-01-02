@@ -31,6 +31,11 @@ test("a visitor reads the stored playlist, and the same playlist keeps its ID", 
   expect(page.headers.get("Content-Type")).toStartWith("text/html");
 });
 
+test("the privacy page is not a share link", async () => {
+  const page = await fetch(new URL("/privacy", server.url));
+  expect(await page.text()).toContain("<h2>Privacy</h2>");
+});
+
 test("refuse bad input, other types and unknown links", async () => {
   expect((await post({ name: "empty", tracks: [] })).status).toBe(400);
   expect((await post(playlist, "192.0.2.1", "text/plain")).status).toBe(415);

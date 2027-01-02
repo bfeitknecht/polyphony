@@ -3,5 +3,6 @@
 export const config = {
   spotify: "70be248caa044d658f54fd70721be32b",
   tidal: "",
-  google: "",
+  google:
+    "1067996342847-hscku3gi9u2o1gtj78lte5a8f6libflf.apps.googleusercontent.com",
 };

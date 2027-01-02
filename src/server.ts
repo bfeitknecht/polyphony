@@ -1,5 +1,6 @@
 // Serves the page, stores the share links, reads public playlists and hands playlists to Soundiiz. Sign-in, matching and conversion run in the browser.
 import index from "./index.html";
+import privacy from "./privacy.html";
 import { readPublic } from "./public";
 import { playlistRef } from "./share";
 import { importPage, payload } from "./soundiiz";
@@ -36,6 +37,7 @@ export function serve(store: Store, options: { port: number; host: string }) {
     maxRequestBodySize: 512 * 1024,
     routes: {
       "/": index,
+      "/privacy": privacy,
       "/:id": index,
       "/api/links": {
         async POST(request, server) {
