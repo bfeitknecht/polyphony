@@ -6,7 +6,7 @@ import { finish } from "./oauth";
 import { spotify } from "./services/spotify";
 import { tidal } from "./services/tidal";
 import { youtube } from "./services/youtube";
-import { clean, decode, playlistRef } from "./share";
+import { clean, playlistRef } from "./share";
 import { MAX } from "./soundiiz";
 import { songSource } from "./song";
 import { destinations, identify, resolveSong } from "./catalog";
@@ -430,9 +430,8 @@ async function share(p: Shared, id?: string): Promise<void> {
       throw new Error(`No share link: ${body?.message ?? response.status}`);
     id = String(body.id);
     const path = `/${id}`;
-    // Replace an address that only led here: a sign-in or a link of the gallery.
-    if (location.search || location.hash)
-      history.replaceState(null, "", path + keep());
+    // Replace the sign-in return address with the stored link.
+    if (location.search) history.replaceState(null, "", path);
     else if (location.pathname !== path) history.pushState(null, "", path);
   }
   const url = `${location.origin}/${id}`;
@@ -446,12 +445,6 @@ async function share(p: Shared, id?: string): Promise<void> {
   qr.querySelector("img")!.src = qr.href;
   $<HTMLFormElement>("import").action = `/api/links/${id}/import`;
   $("share-out").hidden = false;
-}
-
-/** The destination of a gallery link stays in the address. */
-function keep(): string {
-  const to = new URLSearchParams(location.search).get("to");
-  return to ? `?${new URLSearchParams({ to })}` : "";
 }
 
 async function download(
@@ -480,8 +473,7 @@ async function open(): Promise<void> {
       if (turn !== view) return;
       if (!response.ok) throw new Error(body.message);
       await show(body, id);
-    } else if (location.hash) await show(await decode(location.hash));
-    else if (link) await openLink(link);
+    } else if (link) await openLink(link);
   } catch (error) {
     layout();
     fail(error);

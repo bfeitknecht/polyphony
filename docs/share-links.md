@@ -17,18 +17,6 @@ the JSON below to `POST /api/links`. The page and QR code use `https://polyphony
 The service links add `?to=spotify`, `?to=tidal` or `?to=youtube` to select the destination.
 Museum maps the `url` field of a track to `link` in the API.
 
-## Earlier gallery links
-
-Polyphony can read the following format. It stores the playlist and replaces the address with a short link.
-
-```
-https://polyphony.0xbf.ch/?to=<service>#v1.<payload>
-```
-
-- `to` is optional: `spotify`, `tidal` or `youtube`. It selects that destination.
-- `<payload>` is base64url without padding of raw DEFLATE (no zlib header) of UTF-8 JSON.
-  Python: `zlib.compressobj(9, zlib.DEFLATED, -15)`, JSON with `separators=(",", ":")` and `ensure_ascii=False`.
-
 ## JSON
 
 ```

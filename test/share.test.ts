@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { clean, decode, playlistRef } from "../src/share";
+import { clean, playlistRef } from "../src/share";
 
 test("playlist links use validated IDs without tracking data", () => {
   for (const source of [
@@ -20,21 +20,6 @@ test("playlist links use validated IDs without tracking data", () => {
     "https://example.com/playlist/abc",
   ])
     expect(playlistRef(source)).toBeUndefined();
-});
-
-// The test vector from exhib (Python zlib, raw DEFLATE).
-const vector =
-  "https://polyphony.0xbf.ch/#v1.bY29asMwFEZfRdyhtGDin2BKPbrQhJRkKM1UOsjyTSUiW0b3OmCM38ybXyzy1A5dz3cO3witbBAKOJkfzaL25oYQAbneqxVr5o6KOHYdthvqHJvLsFGuiTsrB2uIY1mpNNuGhr1UV4LiawQ2bNd6j4M49DWKxw9sJDF6rEWWpPlT8KXn0AfrU6MoUYaEVmyrvgk0_Tcy5FUYd-X5-JzmSf6SZDBFv49vy6ytqI3Sfx_el7mlIHjxIF4dTN_THQ";
-
-test("decode the exhib test vector", async () => {
-  const p = await decode(new URL(vector).hash);
-  expect(p.name).toBe("Night drive");
-  expect(p.source).toBe("https://open.spotify.com/playlist/abc123");
-  expect(p.tracks).toHaveLength(2);
-  expect(p.tracks[1]).toMatchObject({
-    title: "Fühl dich",
-    artist: "Künstler & Co",
-  });
 });
 
 test("clean drops empty and unknown keys", () => {
@@ -76,19 +61,6 @@ test("clean refuses a source that is not https", () => {
   ).toBeUndefined();
 });
 
-test("bad links give clear errors", async () => {
-  await expect(decode("#v1.%%%")).rejects.toThrow("does not decode");
-  await expect(decode("#v2.abc")).rejects.toThrow("does not decode");
-  const empty = new Uint8Array(
-    await new Response(
-      new Blob([new TextEncoder().encode('{"name":"n","tracks":[]}')])
-        .stream()
-        .pipeThrough(new CompressionStream("deflate-raw")),
-    ).arrayBuffer(),
-  );
-  await expect(
-    decode(
-      `v1.${empty.toBase64({ alphabet: "base64url", omitPadding: true })}`,
-    ),
-  ).rejects.toThrow("no tracks");
+test("clean rejects an empty playlist", () => {
+  expect(() => clean({ tracks: [] })).toThrow("no tracks");
 });

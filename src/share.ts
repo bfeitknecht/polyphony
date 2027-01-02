@@ -1,4 +1,3 @@
-// What a share link holds, and the `#v1.` links of the gallery (docs/share-links.md).
 import { identify } from "./catalog";
 import type { Shared, Track } from "./types";
 
@@ -86,30 +85,4 @@ export function clean(x: any): Shared {
     ...(source?.startsWith("https://") && { source }),
     tracks,
   };
-}
-
-/** Read a URL fragment `v1.<payload>` (with or without "#"). Throws an error with a clear message. */
-export async function decode(fragment: string): Promise<Shared> {
-  let data: unknown;
-  try {
-    const payload = /^#?v1\.(.+)$/.exec(fragment)?.[1];
-    if (!payload) throw new Error("no v1 payload");
-    const bytes = Uint8Array.fromBase64(payload, { alphabet: "base64url" });
-    data = JSON.parse(
-      new TextDecoder("utf-8", { fatal: true }).decode(
-        await new Response(
-          new Blob([bytes])
-            .stream()
-            .pipeThrough(new DecompressionStream("deflate-raw")),
-        ).arrayBuffer(),
-      ),
-    );
-  } catch {
-    throw new Error("This share link is broken: it does not decode.");
-  }
-  try {
-    return clean(data);
-  } catch {
-    throw new Error("This share link has no tracks.");
-  }
 }
