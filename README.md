@@ -56,7 +56,7 @@ kn service update polyphony -n whimsy --image ghcr.io/bfeitknecht/polyphony:<tag
 ## Documentation
 
 - [Developer apps](docs/apps.md): client IDs for Spotify, TIDAL and YouTube Music
-- [Share links](docs/share-links.md): the link format, a fixed contract with exhib
+- [Share links](docs/share-links.md): the API and short links for exhib
 
 ## License
 

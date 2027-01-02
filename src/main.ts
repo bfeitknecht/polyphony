@@ -333,7 +333,10 @@ async function show(p: Shared, id?: string): Promise<void> {
   // Soundiiz adds the tracks to the account of the visitor. The service that has the playlist opens it.
   const form = $<HTMLFormElement>("import");
   const service = form.querySelector("select")!;
-  service.value = ref?.service === "apple" ? "spotify" : "apple";
+  const to = new URLSearchParams(location.search).get("to");
+  service.value = to ?? "";
+  if (!service.value)
+    service.value = ref?.service === "apple" ? "spotify" : "apple";
   service.onchange = () => {
     const origin = service.value === ref?.service;
     $("import-label").textContent = origin ? "Open in" : "Import to";
@@ -354,8 +357,7 @@ async function show(p: Shared, id?: string): Promise<void> {
   select.replaceChildren(
     ...targets.map((s) => el("option", s.label, { value: s.id })),
   );
-  const to = new URLSearchParams(location.search).get("to");
-  if (targets.some((s) => s.id === to)) select.value = to!;
+  if (to && targets.some((s) => s.id === to)) select.value = to;
   $("conversion").hidden = !targets.length;
   showCost();
   $("playlist").hidden = $("contents").hidden = false;
